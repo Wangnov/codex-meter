@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Codex Meter",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Local quota and token analytics for the ChatGPT usage page.",
   "permissions": ["storage", "tabs", "scripting"],
   "background": { "service_worker": "background.js" },

@@ -2,9 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
+const path = require('node:path');
 function setup() {
   const window = {};
-  vm.runInNewContext(fs.readFileSync('codex-meter-extension/application/quota-archive-service.js', 'utf8'), { window, Date });
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../codex-meter-extension/application/quota-archive-service.js'), 'utf8'), { window, Date });
   return window.CodexMeterQuotaArchiveService;
 }
 const report = { capturedAt: new Date().toISOString(), startDate: '2026-09-01', endDate: '2026-10-07', accountScope: 'a:u', dailyList: [] };

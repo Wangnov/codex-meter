@@ -1,13 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 const { IDBFactory } = require('fake-indexeddb');
 function setup() {
   const window = {};
   const context = { window, indexedDB: new IDBFactory(), Date };
   for (const file of ['domain/quota-snapshot.js', 'infrastructure/quota-archive.js']) {
-    vm.runInNewContext(fs.readFileSync(`codex-meter-extension/${file}`, 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../codex-meter-extension', file), 'utf8'), context);
   }
   return window;
 }
