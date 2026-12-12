@@ -30,6 +30,6 @@ node --test tests/*.test.cjs tests/*.test.js
 find codex-meter-extension -name '*.js' -print0 | xargs -0 -n1 node --check
 ```
 
-主线 32 项+新增 6 项 = 38 项离线测试通过。新增测试覆盖仅显式采集、两请求并发合并、单位/账号失败不落盘、旧报告不请求、账号隔离、旧新基准共存、不可变归档、缺失值未知。使用 fake-indexeddb，不访问真实账号。实际扩展权限/service worker/历史页面验收留给用户。
+42 项离线测试覆盖显式采集、账号隔离、不可变归档、迁移失败和导出保护等场景。也可以在仓库根目录运行 `npm test --prefix tests`。
 
-modern-web-guidance 查询报告本机技能版本过旧，建议后续升级该技能；本次已获取并遵循当前 responsive-table 指南的语义表格、可聚焦滚动区域及粘性表头要求。
+在独立 Chromium 配置中使用模拟数据复测了 MV3 服务工作线程、IndexedDB 持久化和去重、账号筛选、导入失败后的完整 JSON 导出，以及归档不可读时禁用导出。测试未访问真实账号。
