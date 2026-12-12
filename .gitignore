@@ -11,3 +11,6 @@ store-assets/.tmp/
 # Local editor and temporary files
 *.swp
 *.tmp
+
+# Local test dependencies
+tests/node_modules/
