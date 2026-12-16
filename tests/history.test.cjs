@@ -49,6 +49,13 @@ test('direct access formats the archive in the browser language without changing
   assert.match(unavailable.status.textContent, /Export is disabled/);
 });
 
+test('a snapshot without samples is not labelled as a missing prior baseline', async () => {
+  const baseline = { ...saved[0], key: 'b', capturedAt: '2026-10-05T12:00:00Z', basis: 12.5, count: 1, min: 12.5, max: 12.5, startDate: '2026-10-05', endDate: '2026-10-05' };
+  const ui = await load({ list: async () => [saved[0], baseline] });
+  const changes = ui.rows.children.map(row => row.children[4].textContent);
+  assert.deepEqual(changes, ['无有效样本', '暂无历史数据']);
+});
+
 for (const operation of ['get', 'saveReports']) {
   test(operation + ' failure preserves existing archive and warning across filtering and export', async () => {
     const ui = await load({ [operation]: fail });

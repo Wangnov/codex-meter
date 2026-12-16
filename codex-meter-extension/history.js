@@ -28,7 +28,7 @@
       const delta = changes.get(row.key);
       const values = [formatTime(row.capturedAt), accountName(row.accountScope), number(row.basis),
         row.count ? t('sections.historyRange', { start: number(row.min), end: number(row.max) }) : t('unknown'),
-        delta == null ? t('history.noPrevious') : change.format(delta), number(row.count),
+        delta == null ? (row.basis > 0 ? t('history.noPrevious') : t('history.noSamples')) : change.format(delta), number(row.count),
         row.count ? t('sections.historyRange', { start: formatDate(row.startDate), end: formatDate(row.endDate) }) : t('history.noSamples')];
       values.forEach((value, index) => {
         const cell = document.createElement(index === 0 ? 'th' : 'td');

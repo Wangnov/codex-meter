@@ -169,9 +169,13 @@
     </svg>
   `;
 
-  // The host's date order can differ from the browser UI language.
+  // The host's date order follows the host or browser language, not the extension UI, which may be an English fallback.
   const getPageLocale = () => {
-    const tag = chatGptClient.bootstrapLocale() || document.documentElement.lang;
+    const tag =
+      chatGptClient.bootstrapLocale() ||
+      document.documentElement.lang ||
+      navigator.languages?.[0] ||
+      navigator.language;
     try {
       return tag ? new Intl.Locale(tag.replaceAll("_", "-")).toString() : locale;
     } catch {
