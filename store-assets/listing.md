@@ -12,7 +12,7 @@ Track Codex Credits, token usage, weekly quota estimates, and daily analytics in
 
 Codex Meter is a local Chrome extension for the ChatGPT Codex analytics page. It adds a native-feeling Meter button beside the Usage details section, opens a clean in-page modal for Codex Credits, Tokens, cache hit rate, estimated value, and daily usage rows, and uses the browser extension popup as a compact control panel.
 
-The extension is designed to feel like part of Codex. It follows the page theme, uses local inline icons, and supports multiple page locales including Simplified Chinese, Traditional Chinese, English, Japanese, French, Russian, Spanish, and German.
+The extension follows the page theme and uses local inline icons. Its interface follows the browser’s display language and supports Simplified Chinese, Traditional Chinese (Taiwan and Hong Kong), English, Japanese, French, Russian, Spanish and German. Other languages default to English.
 
 Core features:
 

@@ -28,6 +28,7 @@
       "js": [
         "icons.js",
         "shared/config.js",
+        "shared/i18n.js",
         "domain/usage-domain.js",
         "infrastructure/chatgpt-client.js",
         "infrastructure/usage-page.js",

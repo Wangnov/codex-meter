@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,35 +7,35 @@
     <title>Codex Meter</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
-  <body>
+  <body hidden>
     <main class="popup" aria-labelledby="title">
       <header class="cqc-header">
         <div class="cqc-brand">
           <div id="brandIcon" class="cqc-brand-mark" aria-hidden="true"></div>
           <div>
             <h1 class="cqc-title" id="title">Codex Meter</h1>
-            <p class="cqc-subtitle" data-i18n="subtitle">页面内功能管理</p>
+            <p class="cqc-subtitle" data-i18n="subtitle"></p>
           </div>
         </div>
       </header>
 
-      <section id="status" class="cqc-status" data-kind="info">读取本地状态...</section>
+      <section id="status" class="cqc-status" data-kind="info" data-i18n="status.loading"></section>
 
       <section class="cqc-section">
-        <h2><span data-icon="settings"></span><span data-i18n="sections.display">页面显示</span></h2>
+        <h2><span data-icon="settings"></span><span data-i18n="sections.display"></span></h2>
         <div class="setting-list">
           <label class="setting-card">
             <span class="setting-copy">
-              <span class="setting-title" data-i18n="settings.pageButton.title">页面内按钮</span>
-              <span class="setting-hint" data-i18n="settings.pageButton.hint">在用量历史记录旁显示 Codex Meter 入口。</span>
+              <span class="setting-title" data-i18n="settings.pageButton.title"></span>
+              <span class="setting-hint" data-i18n="settings.pageButton.hint"></span>
             </span>
             <input id="showPageButton" type="checkbox" />
             <span class="switch" aria-hidden="true"></span>
           </label>
           <label class="setting-card">
             <span class="setting-copy">
-              <span class="setting-title" data-i18n="settings.chartControls.title">图表控制</span>
-              <span class="setting-hint" data-i18n="settings.chartControls.hint">在官方图表旁显示 Meter 切换和指标菜单。</span>
+              <span class="setting-title" data-i18n="settings.chartControls.title"></span>
+              <span class="setting-hint" data-i18n="settings.chartControls.hint"></span>
             </span>
             <input id="showChartControls" type="checkbox" />
             <span class="switch" aria-hidden="true"></span>
@@ -44,53 +44,56 @@
       </section>
 
       <section class="cqc-section">
-        <h2><span data-icon="barChart"></span><span data-i18n="sections.chart">默认图表</span></h2>
-        <div class="segmented" role="tablist" aria-label="Default chart mode">
-          <button type="button" role="tab" data-chart-mode="source" data-i18n="chart.source">官方</button>
-          <button type="button" role="tab" data-chart-mode="meter">Meter</button>
+        <h2 id="chartTitle"><span data-icon="barChart"></span><span data-i18n="sections.chart"></span></h2>
+        <div class="segmented" role="tablist" aria-labelledby="chartTitle">
+          <button type="button" role="tab" data-chart-mode="source" data-i18n="chart.source"></button>
+          <button type="button" role="tab" data-chart-mode="meter" data-i18n="chart.meter"></button>
         </div>
       </section>
 
       <section class="cqc-section">
-        <h2><span data-icon="database"></span><span data-i18n="sections.local">本地快照</span></h2>
+        <h2><span data-icon="database"></span><span data-i18n="sections.local"></span></h2>
         <div class="info-list">
           <article class="info-card">
-            <span data-i18n="snapshot.latest">最近更新</span>
+            <span data-i18n="snapshot.latest"></span>
             <strong id="latestSnapshot">--</strong>
           </article>
           <article class="info-card">
-            <span data-i18n="snapshot.count">历史快照</span>
+            <span data-i18n="snapshot.count"></span>
             <strong id="snapshotCount">--</strong>
           </article>
         </div>
       </section>
 
       <section class="cqc-section">
-        <h2>额度基准归档 / Baseline archive</h2>
-        <p>记录操作额外读取当前账号与历史百分比（2 个请求），使用当前报告中的 Credits；不会自动刷新。先用主线功能刷新报告，再记录。</p>
-        <button id="captureQuotaArchive" class="cqc-text-button" type="button">记录当前基准 / Capture</button>
-        <button id="openQuotaHistory" class="cqc-text-button" type="button">本地历史与导出 / History</button>
+        <h2 data-i18n="archive.title"></h2>
+        <p data-i18n="archive.hint"></p>
+        <div class="archive-actions">
+          <button id="captureQuotaArchive" class="cqc-text-button" type="button" data-i18n="archive.capture"></button>
+          <button id="openQuotaHistory" class="cqc-text-button" type="button" data-i18n="archive.open"></button>
+        </div>
       </section>
       <footer class="cqc-footer">
         <button id="openAnalytics" class="cqc-text-button" type="button">
-          <span data-icon="external"></span><span data-i18n="actions.open">打开页面</span>
+          <span data-icon="external"></span><span data-i18n="actions.open"></span>
         </button>
         <button id="openPanel" class="cqc-text-button cqc-primary" type="button">
-          <span data-icon="gauge"></span><span data-i18n="actions.panel">打开面板</span>
+          <span data-icon="gauge"></span><span data-i18n="actions.panel"></span>
         </button>
-        <button id="refresh" class="cqc-icon-button" type="button" title="刷新" aria-label="刷新">
+        <button id="refresh" class="cqc-icon-button" type="button" data-i18n-title="refresh">
           <span data-icon="refresh"></span>
         </button>
-        <button id="exportJson" class="cqc-icon-button" type="button" title="导出 JSON" aria-label="导出 JSON">
+        <button id="exportJson" class="cqc-icon-button" type="button" data-i18n-title="actions.exportJson">
           <span data-icon="fileJson"></span>
         </button>
-        <button id="clearHistory" class="cqc-icon-button" type="button" title="清空历史" aria-label="清空历史">
+        <button id="clearHistory" class="cqc-icon-button" type="button" data-i18n-title="actions.clear">
           <span data-icon="trash"></span>
         </button>
       </footer>
     </main>
     <script src="icons.js"></script>
     <script src="shared/config.js"></script>
+    <script src="shared/i18n.js"></script>
     <script src="domain/usage-domain.js"></script>
     <script src="infrastructure/report-repository.js"></script>
     <script src="popup.js"></script>
