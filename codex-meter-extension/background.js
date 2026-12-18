@@ -4,10 +4,10 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || message?.type !== 'CQC_ARCHIVE_REPORT') return false;
   const report = message.report;
   if (!report?.accountScope || !Array.isArray(report.dailyList)) {
-    reply({ ok: false, error: 'Invalid archive report' });
+    reply({ ok: false, errorCode: 'errors.invalidReport' });
     return false;
   }
   CodexMeterQuotaArchive.saveReports([report])
-    .then(() => reply({ ok: true }), () => reply({ ok: false, error: '本地归档失败，请检查存储并导出备份。' }));
+    .then(() => reply({ ok: true }), () => reply({ ok: false, errorCode: 'errors.saveFailed' }));
   return true;
 });

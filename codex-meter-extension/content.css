@@ -1221,23 +1221,19 @@
 
 .cqc-label {
   min-width: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--cqc-text-tertiary);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cqc-value {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--cqc-text);
   font-size: 28px;
   font-weight: 600;
   line-height: 36px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cqc-hint {
@@ -1408,7 +1404,7 @@
   min-width: 860px;
   border-collapse: separate;
   border-spacing: 0;
-  table-layout: fixed;
+  table-layout: auto;
   color: var(--cqc-text);
   font-size: 14px;
   line-height: 20px;
@@ -1451,6 +1447,7 @@
 }
 
 .cqc-table th {
+  white-space: normal;
   height: 36px;
   background: transparent;
   color: var(--cqc-text-tertiary);

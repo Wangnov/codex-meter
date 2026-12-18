@@ -9,108 +9,8 @@
   const icon = (name, className = "cqc-icon", label = "") =>
     window.CQCIcons?.icon(name, className, label) || "";
 
-  const MESSAGES = {
-    "zh-CN": {
-      subtitle: "页面内功能管理",
-      sections: {
-        display: "页面显示",
-        chart: "默认图表",
-        local: "本地快照",
-      },
-      settings: {
-        pageButton: {
-          title: "页面内按钮",
-          hint: "在用量历史记录旁显示 Codex Meter 入口。",
-        },
-        chartControls: {
-          title: "图表控制",
-          hint: "在用量历史记录图表中显示 Meter 切换和指标菜单。",
-        },
-      },
-      chart: {
-        source: "官方",
-        meter: "Meter",
-      },
-      snapshot: {
-        latest: "最近更新",
-        count: "历史快照",
-        countValue: "{count} 条",
-      },
-      status: {
-        loading: "读取本地状态...",
-        ready: "管理设置已同步。",
-        saved: "设置已同步。",
-        noSnapshot: "还没有本地快照。",
-        updated: "最近快照：{time}",
-        openFirst: "请先打开 ChatGPT 的用量历史记录分析页。",
-        reading: "正在读取当前页面数据...",
-        noResponse: "页面没有响应",
-        cleared: "本地快照已清空。",
-      },
-      actions: {
-        open: "打开页面",
-        panel: "打开面板",
-        refresh: "刷新",
-        exportJson: "导出 JSON",
-        clear: "清空历史",
-      },
-      confirmClear: "清空所有本地快照？",
-    },
-    "en-US": {
-      subtitle: "In-page feature controls",
-      sections: {
-        display: "Page Display",
-        chart: "Default Chart",
-        local: "Local Snapshots",
-      },
-      settings: {
-        pageButton: {
-          title: "In-page button",
-          hint: "Show the Codex Meter entry beside Usage history.",
-        },
-        chartControls: {
-          title: "Chart controls",
-          hint: "Show the Meter switch and metric menu in the Usage history chart.",
-        },
-      },
-      chart: {
-        source: "Official",
-        meter: "Meter",
-      },
-      snapshot: {
-        latest: "Last updated",
-        count: "Snapshot history",
-        countValue: "{count} saved",
-      },
-      status: {
-        loading: "Reading local state...",
-        ready: "Controls synced.",
-        saved: "Settings synced.",
-        noSnapshot: "No local snapshot yet.",
-        updated: "Latest snapshot: {time}",
-        openFirst: "Open the ChatGPT Usage history analytics page first.",
-        reading: "Reading data from the current page...",
-        noResponse: "The page did not respond",
-        cleared: "Local snapshots cleared.",
-      },
-      actions: {
-        open: "Open Page",
-        panel: "Open Panel",
-        refresh: "Refresh",
-        exportJson: "Export JSON",
-        clear: "Clear History",
-      },
-      confirmClear: "Clear all local snapshots?",
-    },
-  };
-
-  const LOCALE_ALIASES = {
-    en: "en-US",
-    zh: "zh-CN",
-    "zh-cn": "zh-CN",
-    "zh-hans": "zh-CN",
-    "zh-hans-cn": "zh-CN",
-  };
+  const { locale, t, translatePage, formatTime } = window.CodexMeterI18n;
+  const snapshotTime = (snapshot) => formatTime(snapshot.capturedAt, snapshot.capturedAtLocal);
 
   const CHATGPT_THEME_PROPERTIES = [
     "--color-surface",
@@ -128,23 +28,6 @@
     "--color-token-border-default",
     "--segmented-control-background",
   ];
-
-  const normalizeLocale = (locale) => {
-    const normalized = String(locale || "").trim().replaceAll("_", "-").toLowerCase();
-    if (MESSAGES[LOCALE_ALIASES[normalized]]) return LOCALE_ALIASES[normalized];
-    const language = normalized.split("-")[0];
-    return MESSAGES[LOCALE_ALIASES[language]] ? LOCALE_ALIASES[language] : "en-US";
-  };
-
-  const locale = normalizeLocale(navigator.languages?.[0] || navigator.language);
-
-  const messageValue = (key) =>
-    key.split(".").reduce((value, part) => value?.[part], MESSAGES[locale]) ??
-    key.split(".").reduce((value, part) => value?.[part], MESSAGES["en-US"]) ??
-    key;
-
-  const t = (key, vars = {}) =>
-    String(messageValue(key)).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
 
   const escapeHtml = (value) =>
     String(value ?? "")
@@ -170,6 +53,8 @@
     el.dataset.kind = kind;
   };
 
+  const storageError = () => setStatus(t("errors.storageFailed"), "error");
+
   const loadSettings = async () => {
     const data = await chrome.storage.local.get(CONFIG.STORAGE_SETTINGS);
     return normalizeSettings(data[CONFIG.STORAGE_SETTINGS]);
@@ -188,7 +73,7 @@
     const [settings, data] = await Promise.all([loadSettings(), reportRepository.load()]);
     renderSettings(settings);
     renderSnapshots(data.latest, data.snapshots);
-    setStatus(data.latest ? t("status.updated", { time: data.latest.capturedAtLocal || data.latest.capturedAt }) : t("status.noSnapshot"));
+    setStatus(data.latest ? t("status.updated", { time: snapshotTime(data.latest) }) : t("status.noSnapshot"));
   };
 
   const renderSettings = (settings) => {
@@ -203,27 +88,18 @@
   };
 
   const renderSnapshots = (latest, snapshots) => {
-    $("#latestSnapshot").textContent = latest?.capturedAtLocal || latest?.capturedAt || "--";
+    $("#latestSnapshot").textContent = latest ? snapshotTime(latest) : "—";
     $("#snapshotCount").textContent = t("snapshot.countValue", {
-      count: Array.isArray(snapshots) ? snapshots.length : 0,
+      count: snapshots.length.toLocaleString(locale),
     });
   };
 
   const decorateStaticContent = () => {
-    document.documentElement.lang = locale;
-    document.querySelectorAll("[data-i18n]").forEach((element) => {
-      element.textContent = t(element.dataset.i18n);
-    });
+    translatePage();
     document.querySelectorAll("[data-icon]").forEach((slot) => {
       slot.innerHTML = icon(slot.dataset.icon);
     });
     $("#brandIcon").innerHTML = icon("gauge");
-    $("#refresh").title = t("actions.refresh");
-    $("#refresh").setAttribute("aria-label", t("actions.refresh"));
-    $("#exportJson").title = t("actions.exportJson");
-    $("#exportJson").setAttribute("aria-label", t("actions.exportJson"));
-    $("#clearHistory").title = t("actions.clear");
-    $("#clearHistory").setAttribute("aria-label", t("actions.clear"));
   };
 
   const activeTab = async () => {
@@ -274,23 +150,19 @@
   };
 
   const runActiveAnalysis = async ({ openPanel = false } = {}) => {
-    const tab = await activeTab();
-    if (!tab?.id || !isAnalyticsUrl(tab.url)) {
-      setStatus(t("status.openFirst"), "error");
-      return;
-    }
-
-    setStatus(t("status.reading"), "loading");
     try {
+      const tab = await activeTab();
+      if (!tab?.id || !isAnalyticsUrl(tab.url)) return setStatus(t("openAnalyticsFirst"), "error");
+      setStatus(t("status.reading"), "loading");
       let response = await sendRefreshMessage(tab.id, openPanel);
       if (!response?.ok && /Receiving end does not exist|Could not establish connection/i.test(response?.error || "")) {
         await injectIntoTab(tab.id);
         response = await sendRefreshMessage(tab.id, openPanel);
       }
-      if (!response?.ok) throw new Error(response?.error || t("status.noResponse"));
-      await loadState();
-    } catch (error) {
-      setStatus(error.message || String(error), "error");
+      if (!response?.ok) return setStatus(t(response?.errorCode || "status.noResponse"), "error");
+      await loadState().catch(storageError);
+    } catch {
+      setStatus(t("status.noResponse"), "error");
     }
   };
 
@@ -312,17 +184,7 @@
     });
     await chrome.scripting.executeScript({
       target: { tabId },
-      files: [
-        "icons.js",
-        "shared/config.js",
-        "domain/usage-domain.js",
-        "infrastructure/chatgpt-client.js",
-        "infrastructure/usage-page.js",
-        "infrastructure/report-repository.js",
-        "application/report-service.js",
-        "application/quota-archive-service.js",
-        "content.js",
-      ],
+      files: chrome.runtime.getManifest().content_scripts[0].js,
     });
   };
 
@@ -362,22 +224,16 @@
   };
 
   $("#showPageButton").addEventListener("change", (event) => {
-    saveSettings({ showPageButton: event.target.checked }).catch((error) => {
-      setStatus(error.message || String(error), "error");
-    });
+    saveSettings({ showPageButton: event.target.checked }).catch(storageError);
   });
 
   $("#showChartControls").addEventListener("change", (event) => {
-    saveSettings({ showChartControls: event.target.checked }).catch((error) => {
-      setStatus(error.message || String(error), "error");
-    });
+    saveSettings({ showChartControls: event.target.checked }).catch(storageError);
   });
 
   document.querySelectorAll("[data-chart-mode]").forEach((button) => {
     button.addEventListener("click", () => {
-      saveSettings({ defaultChartMode: button.dataset.chartMode }).catch((error) => {
-        setStatus(error.message || String(error), "error");
-      });
+      saveSettings({ defaultChartMode: button.dataset.chartMode }).catch(storageError);
     });
   });
 
@@ -389,23 +245,24 @@
     button.disabled = true;
     try {
       const tab = await activeTab();
-      if (!tab?.id || !isAnalyticsUrl(tab.url)) throw new Error(t("status.openFirst"));
-      setStatus("正在记录额度基准 / Capturing baseline…", "loading");
+      if (!tab?.id || !isAnalyticsUrl(tab.url)) return setStatus(t("openAnalyticsFirst"), "error");
+      setStatus(t("archive.capturing"), "loading");
       const response = await chrome.tabs.sendMessage(tab.id, { type: "CQC_CAPTURE_QUOTA_ARCHIVE" });
-      if (!response?.ok) throw new Error(response?.error || "归档失败 / Archive failed");
-      setStatus("已保存本地长期归档 / Archived locally");
-    } catch (error) { setStatus(error.message || String(error), "error"); }
-    finally { button.disabled = false; }
+      if (!response?.ok) return setStatus(t(response?.errorCode || "errors.captureFailed"), "error");
+      setStatus(t("archive.saved"));
+    } catch {
+      setStatus(t("status.noResponse"), "error");
+    } finally {
+      button.disabled = false;
+    }
   });
   $("#openAnalytics").addEventListener("click", openAnalytics);
   $("#openPanel").addEventListener("click", () => runActiveAnalysis({ openPanel: true }));
   $("#refresh").addEventListener("click", () => runActiveAnalysis({ openPanel: false }));
-  $("#exportJson").addEventListener("click", exportJson);
-  $("#clearHistory").addEventListener("click", clearHistory);
+  $("#exportJson").addEventListener("click", () => exportJson().catch(storageError));
+  $("#clearHistory").addEventListener("click", () => clearHistory().catch(storageError));
 
   decorateStaticContent();
   syncChatGptTheme().catch(() => {});
-  loadState().catch((error) => {
-    setStatus(error.message || String(error), "error");
-  });
+  loadState().catch(storageError);
 })();

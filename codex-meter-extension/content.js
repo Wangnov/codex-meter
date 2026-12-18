@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const CONTENT_SCRIPT_VERSION = "0.6.1-model-details";
+  const CONTENT_SCRIPT_VERSION = "0.6.2-i18n";
   const ENABLE_CHART_TOOLTIP_ENHANCER = false;
   const CHART_IDS = {
     controls: "codex-meter-chart-controls",
@@ -152,695 +152,7 @@
     });
   };
 
-  const MESSAGES = {
-    "zh-CN": {
-      usageDetails: "使用详情",
-      personalUsage: "个人使用",
-      trigger: {
-        title: "打开 Codex Meter",
-        label: "Codex Meter",
-        loading: "分析中...",
-      },
-      close: "关闭",
-      refresh: "刷新",
-      skeletonIdle: "点击“刷新”读取当前 Codex 用量数据。数据只保存在这台电脑上。",
-      skeletonLoading: "正在读取 Codex 用量和每日明细...",
-      updated: "数据已更新：{time}",
-      tooltipPending: "Codex Meter · 更新中",
-      chart: {
-        source: "官方",
-        pendingDay: "此日暂无用量明细。",
-        meter: "Meter",
-        metric: "指标",
-        grouping: "分组",
-        loading: "正在读取 Meter 图表数据...",
-        empty: "暂无可绘制的用量数据。",
-        allDates: "全部日期",
-        overview: "整个时间段",
-        dataMismatch: "部分分项高于官方总量，图中保留原始明细。",
-        modelCreditsUnavailable: "当前区间无模型额度明细",
-        groupings: {
-          models: "按模型",
-          clients: "按使用端",
-          tokens: "按 Token 类型",
-          total: "只看总量",
-        },
-        other: "其他",
-        clients: {
-          CODEX_WORK_WEB: "Work 网页",
-          CODEX_WORK_DESKTOP: "Work 桌面端",
-          CODEX_CLI: "CLI",
-          CODEX_DESKTOP_APP: "Codex 桌面端",
-          CODEX_SERVICE_EXEC: "服务执行",
-          CODEX_UNKNOWN_DEFAULT: "其他使用端",
-        },
-        aria: {
-          slider: "用量图表日期选择",
-          overview: "整个时间段汇总",
-          day: "{date}，总计 {total}",
-          hideSeries: "隐藏 {label}",
-          showSeries: "显示 {label}",
-        },
-        series: {
-          uncachedInput: "未缓存输入",
-          cachedInput: "缓存输入",
-          output: "输出 Tokens",
-        },
-      },
-      noToken: "没有在页面 bootstrap 数据里找到 ChatGPT Web token。请确认已登录并刷新页面。",
-      openAnalyticsFirst: "请先打开 ChatGPT Codex analytics 页面。",
-      limits: {
-        secondary: "5 小时使用限额",
-        primary: "每周使用限额",
-        fallback: "使用限额",
-      },
-      sections: {
-        current: "本周期每日用量",
-        currentMeta: "从 {date} 开始统计",
-        history: "周期外历史用量",
-        historyRange: "{start} 至 {end}",
-
-models: "本周期各模型 Token 用量",
-modelsMeta: "费率覆盖 {coverage}% · 费率表 {date}",
-},
-      metrics: {
-        remaining: ["本周期剩余额度比例", "来自官方每周限额进度。"],
-        credits: ["本周期已用 Credits", "按每日用量明细加总。"],
-        tokens: ["本周期总 Tokens", "按每日用量明细汇总的全部 Tokens。"],
-        projected: ["推算周总 Credits", "{confidence}：每日 Credits ÷ 官方已用比例。"],
-        projectedUnavailable: ["同步中", "等待每日 Credits 和官方比例同步。"],
-        projectionConfidence: {
-          high: "高可信",
-          medium: "中可信",
-          low: "低可信",
-        },
-        projectionLag: "每日明细可能滞后，稍后更稳。",
-        cache: ["输入缓存命中率", "缓存输入占全部输入 Tokens 的比例。"],
-        usd: ["推算周价值", "按推算周 Credits × US$40/1000 估算。"],
-
-weightedUsage: ["模型加权用量", "按标准速度费率估算，不含速度倍率；不代表套餐额度或实际账单。"],
-weightedUnavailable: ["暂不可用", "等待可用的模型 Token 明细与已知费率。"],
-},
-      table: {
-        empty: "这个时间段还没有 Codex 用量记录。",
-        date: "日期",
-        credits: "Credits",
-        tokens: "总 Tokens",
-        inputTokens: "输入 Tokens",
-        cache: "缓存命中",
-        usd: "折算金额",
-        turns: "轮数",
-        total: "合计",
-      },
-
-dataDelayNotice: "额度百分比接近实时；模型用量与 Credits 明细可能延迟，因此推算结果存在误差。",
-quota: {
-        weekly: ["每周剩余额度比例", "来自官方普通 Codex 每周限额进度。"],
-        short: ["5 小时剩余额度比例", "来自官方普通 Codex 5 小时限额进度。"],
-        spark: ["Spark Weekly 剩余额度比例", "来自官方 GPT-5.3-Codex-Spark Weekly 限额进度。"],
-        sparkShort: ["Spark 5 小时剩余额度比例", "来自官方 GPT-5.3-Codex-Spark 5 小时限额进度。"],
-        unavailable: "未返回",
-        reset: "重置：{time}",
-      },
-modelTable: {
-        model: "模型",
-        tokens: "总 Tokens",
-        uncachedInput: "未缓存输入",
-        cachedInput: "缓存输入",
-        output: "输出",
-        cache: "缓存命中",
-        equivalent: "等值 Credits",
-        separate: "独立额度",
-        unavailable: "未定价",
-      },
-},
-    "zh-TW": {
-      usageDetails: "使用詳情",
-      personalUsage: "個人使用",
-      trigger: {
-        title: "開啟 Codex Meter",
-        label: "Codex Meter",
-        loading: "分析中...",
-      },
-      close: "關閉",
-      refresh: "重新整理",
-      skeletonIdle: "按一下「重新整理」讀取目前的 Codex 用量資料。資料只會儲存在這台電腦上。",
-      skeletonLoading: "正在讀取 Codex 用量與每日明細...",
-      updated: "資料已更新：{time}",
-      tooltipPending: "Codex Meter · 更新中",
-      chart: {
-        source: "官方",
-        meter: "Meter",
-        metric: "指標",
-        loading: "正在讀取 Meter 圖表資料...",
-        empty: "暫無可繪製的用量資料。",
-        series: {
-          uncachedInput: "未快取輸入",
-          cachedInput: "快取輸入",
-          output: "輸出 Tokens",
-        },
-      },
-      noToken: "在頁面 bootstrap 資料中找不到 ChatGPT Web token。請確認已登入並重新整理頁面。",
-      openAnalyticsFirst: "請先開啟 ChatGPT Codex analytics 頁面。",
-      limits: {
-        secondary: "5 小時使用限額",
-        primary: "每週使用限額",
-        fallback: "使用限額",
-      },
-      sections: {
-        current: "本週期每日用量",
-        currentMeta: "從 {date} 開始統計",
-        history: "週期外歷史用量",
-        historyRange: "{start} 至 {end}",
-      },
-      metrics: {
-        remaining: ["本週期剩餘額度比例", "來自官方每週限額進度。"],
-        credits: ["本週期已用 Credits", "按每日用量明細加總。"],
-        tokens: ["本週期總 Tokens", "按每日用量明細彙總的全部 Tokens。"],
-        projected: ["推算每週總 Credits", "{confidence}：每日 Credits ÷ 官方已用比例。"],
-        projectedUnavailable: ["同步中", "等待每日 Credits 與官方比例同步。"],
-        projectionConfidence: {
-          high: "高可信",
-          medium: "中可信",
-          low: "低可信",
-        },
-        projectionLag: "每日明細可能滯後，稍後更穩。",
-        cache: ["輸入快取命中率", "快取輸入佔全部輸入 Tokens 的比例。"],
-        usd: ["推算每週價值", "按推算每週 Credits × US$40/1000 估算。"],
-      },
-      table: {
-        empty: "這個時間範圍尚無 Codex 用量記錄。",
-        date: "日期",
-        credits: "Credits",
-        tokens: "總 Tokens",
-        inputTokens: "輸入 Tokens",
-        cache: "快取命中",
-        usd: "折算金額",
-        turns: "輪數",
-        total: "合計",
-      },
-    },
-    "zh-HK": {
-      usageDetails: "使用詳情",
-      personalUsage: "個人使用",
-      trigger: {
-        title: "開啟 Codex Meter",
-        label: "Codex Meter",
-        loading: "分析中...",
-      },
-      close: "關閉",
-      refresh: "重新整理",
-      skeletonIdle: "按「重新整理」讀取目前的 Codex 用量資料。資料只會儲存在這部電腦。",
-      skeletonLoading: "正在讀取 Codex 用量及每日明細...",
-      updated: "資料已更新：{time}",
-      tooltipPending: "Codex Meter · 更新中",
-      chart: {
-        source: "官方",
-        meter: "Meter",
-        metric: "指標",
-        loading: "正在讀取 Meter 圖表資料...",
-        empty: "暫時未有可繪製的用量資料。",
-        series: {
-          uncachedInput: "未快取輸入",
-          cachedInput: "快取輸入",
-          output: "輸出 Tokens",
-        },
-      },
-      noToken: "在頁面 bootstrap 資料入面找不到 ChatGPT Web token。請確認已登入並重新整理頁面。",
-      openAnalyticsFirst: "請先開啟 ChatGPT Codex analytics 頁面。",
-      limits: {
-        secondary: "5 小時使用限額",
-        primary: "每週使用限額",
-        fallback: "使用限額",
-      },
-      sections: {
-        current: "本週期每日用量",
-        currentMeta: "由 {date} 開始統計",
-        history: "週期外歷史用量",
-        historyRange: "{start} 至 {end}",
-      },
-      metrics: {
-        remaining: ["本週期剩餘額度比例", "來自官方每週限額進度。"],
-        credits: ["本週期已用 Credits", "按每日用量明細加總。"],
-        tokens: ["本週期總 Tokens", "按每日用量明細彙總所有 Tokens。"],
-        projected: ["推算每週總 Credits", "{confidence}：每日 Credits ÷ 官方已用比例。"],
-        projectedUnavailable: ["同步中", "等待每日 Credits 同官方比例同步。"],
-        projectionConfidence: {
-          high: "高可信",
-          medium: "中可信",
-          low: "低可信",
-        },
-        projectionLag: "每日明細可能滯後，稍後更穩。",
-        cache: ["輸入快取命中率", "快取輸入佔全部輸入 Tokens 的比例。"],
-        usd: ["推算每週價值", "按推算每週 Credits × US$40/1000 估算。"],
-      },
-      table: {
-        empty: "這個時間範圍暫時未有 Codex 用量記錄。",
-        date: "日期",
-        credits: "Credits",
-        tokens: "總 Tokens",
-        inputTokens: "輸入 Tokens",
-        cache: "快取命中",
-        usd: "折算金額",
-        turns: "輪數",
-        total: "合計",
-      },
-    },
-    "en-US": {
-      usageDetails: "Usage details",
-      personalUsage: "Personal usage",
-      trigger: {
-        title: "Open Codex Meter",
-        label: "Codex Meter",
-        loading: "Analyzing...",
-      },
-      close: "Close",
-      refresh: "Refresh",
-      skeletonIdle: "Click Refresh to read the current Codex usage data. Data stays on this computer.",
-      skeletonLoading: "Reading Codex usage and daily details...",
-      updated: "Data updated: {time}",
-      tooltipPending: "Codex Meter · updating",
-      chart: {
-        source: "Official",
-        meter: "Meter",
-        metric: "Metric",
-        grouping: "Group",
-        loading: "Reading Meter chart data...",
-        empty: "No usage data to chart yet.",
-        pendingDay: "No usage details are available for this day.",
-        allDates: "All dates",
-        overview: "Entire date range",
-        dataMismatch: "Some breakdown values exceed the reported total; raw details are preserved.",
-        modelCreditsUnavailable: "No per-model credit details in this date range",
-        groupings: {
-          models: "By model",
-          clients: "By client",
-          tokens: "By Token type",
-          total: "Total only",
-        },
-        other: "Other",
-        clients: {
-          CODEX_WORK_WEB: "Work web",
-          CODEX_WORK_DESKTOP: "Work desktop",
-          CODEX_CLI: "CLI",
-          CODEX_DESKTOP_APP: "Codex desktop",
-          CODEX_SERVICE_EXEC: "Service execution",
-          CODEX_UNKNOWN_DEFAULT: "Other client",
-        },
-        aria: {
-          slider: "Usage chart date selection",
-          overview: "Entire date range summary",
-          day: "{date}, total {total}",
-          hideSeries: "Hide {label}",
-          showSeries: "Show {label}",
-        },
-        series: {
-          uncachedInput: "Uncached input",
-          cachedInput: "Cached input",
-          output: "Output Tokens",
-        },
-      },
-      noToken: "Could not find the ChatGPT web token in the page bootstrap data. Make sure you are signed in and refresh the page.",
-      openAnalyticsFirst: "Open the ChatGPT Codex analytics page first.",
-      limits: {
-        secondary: "5-hour usage limit",
-        primary: "Weekly usage limit",
-        fallback: "Usage limit",
-      },
-      sections: {
-        current: "Daily usage in this cycle",
-        currentMeta: "Counting from {date}",
-        history: "Usage outside this cycle",
-        historyRange: "{start} to {end}",
-
-models: "Token usage by model this cycle",
-modelsMeta: "Rate coverage {coverage}% · rate card {date}",
-},
-      metrics: {
-        remaining: ["Remaining quota this cycle", "From the official weekly quota progress."],
-        credits: ["Credits used this cycle", "Totaled from the daily usage details."],
-        tokens: ["Total Tokens this cycle", "All Tokens summed from daily usage details."],
-        projected: ["Projected weekly Credits", "{confidence}: daily Credits ÷ official used percent."],
-        projectedUnavailable: ["Syncing", "Waiting for daily Credits and official percent to sync."],
-        projectionConfidence: {
-          high: "High confidence",
-          medium: "Medium confidence",
-          low: "Low confidence",
-        },
-        projectionLag: "Daily details may lag; refresh later.",
-        cache: ["Input cache hit rate", "Cached input as a share of all input Tokens."],
-        usd: ["Projected weekly value", "Based on projected weekly Credits at US$40/1000."],
-
-weightedUsage: ["Model-weighted usage", "Standard-speed credit equivalent only, without speed multipliers; not included quota or billed Credits."],
-weightedUnavailable: ["Unavailable", "Waiting for per-model Tokens and known rates."],
-},
-      table: {
-        empty: "No Codex usage was recorded in this date range.",
-        date: "Date",
-        credits: "Credits",
-        tokens: "Total Tokens",
-        inputTokens: "Input Tokens",
-        cache: "Cache hit",
-        usd: "Estimated value",
-        turns: "Turns",
-        total: "Total",
-      },
-
-dataDelayNotice: "Quota percentages are near real time; model usage and Credits details may lag, so projections can differ from the final values.",
-quota: {
-        weekly: ["Weekly quota remaining", "From the official ordinary Codex weekly quota progress."],
-        short: ["5-hour quota remaining", "From the official ordinary Codex 5-hour quota progress."],
-        spark: ["Spark Weekly quota remaining", "From the official GPT-5.3-Codex-Spark Weekly quota progress."],
-        sparkShort: ["Spark 5-hour quota remaining", "From the official GPT-5.3-Codex-Spark 5-hour quota progress."],
-        unavailable: "Unavailable",
-        reset: "Resets: {time}",
-      },
-modelTable: {
-        model: "Model",
-        tokens: "Total Tokens",
-        uncachedInput: "Uncached input",
-        cachedInput: "Cached input",
-        output: "Output",
-        cache: "Cache hit",
-        equivalent: "Credit equivalent",
-        separate: "Separate quota",
-        unavailable: "Unpriced",
-      },
-},
-    "ja-JP": {
-      usageDetails: "使用状況の詳細",
-      personalUsage: "個人の使用状況",
-      trigger: {
-        title: "Codex Meter を開く",
-        label: "Codex Meter",
-        loading: "分析中...",
-      },
-      close: "閉じる",
-      refresh: "更新",
-      skeletonIdle: "「更新」をクリックして現在の Codex 使用量データを読み込みます。データはこのコンピューターにのみ保存されます。",
-      skeletonLoading: "Codex の使用量と日別の詳細を読み込んでいます...",
-      updated: "データ更新済み: {time}",
-      tooltipPending: "Codex Meter · 更新中",
-      chart: {
-        source: "公式",
-        meter: "Meter",
-        metric: "指標",
-        loading: "Meter グラフデータを読み込んでいます...",
-        empty: "グラフ化できる使用量データはまだありません。",
-      },
-      noToken: "ページの bootstrap データ内に ChatGPT Web token が見つかりません。ログイン済みであることを確認して、ページを更新してください。",
-      openAnalyticsFirst: "先に ChatGPT Codex analytics ページを開いてください。",
-      limits: {
-        secondary: "5 時間の使用上限",
-        primary: "週間使用上限",
-        fallback: "使用上限",
-      },
-      sections: {
-        current: "このサイクルの日別使用量",
-        currentMeta: "{date} から集計",
-        history: "サイクル外の過去使用量",
-        historyRange: "{start} から {end}",
-      },
-      metrics: {
-        remaining: ["このサイクルの残り割当", "公式の週間上限の進捗に基づきます。"],
-        credits: ["このサイクルで使用した Credits", "日別の使用量明細から合計しています。"],
-        tokens: ["このサイクルの合計 Tokens", "日別の使用量明細からすべての Tokens を合計しています。"],
-        projected: ["推定週間 Credits", "{confidence}: 日別 Credits ÷ 公式使用率。"],
-        projectedUnavailable: ["同期中", "日別 Credits と公式使用率の同期を待っています。"],
-        projectionConfidence: {
-          high: "信頼度 高",
-          medium: "信頼度 中",
-          low: "信頼度 低",
-        },
-        projectionLag: "日別明細が遅れることがあります。後で更新してください。",
-        cache: ["入力キャッシュヒット率", "全入力 Tokens に占めるキャッシュ済み入力の割合です。"],
-        usd: ["推定週間金額", "推定週間 Credits × US$40/1000 で見積もります。"],
-      },
-      table: {
-        empty: "この期間の Codex 使用記録はありません。",
-        date: "日付",
-        credits: "Credits",
-        tokens: "合計 Tokens",
-        inputTokens: "入力 Tokens",
-        cache: "キャッシュ率",
-        usd: "推定金額",
-        turns: "ターン数",
-        total: "合計",
-      },
-    },
-    "fr-FR": {
-      usageDetails: "Détails d’utilisation",
-      personalUsage: "Utilisation personnelle",
-      trigger: {
-        title: "Ouvrir Codex Meter",
-        label: "Codex Meter",
-        loading: "Analyse...",
-      },
-      close: "Fermer",
-      refresh: "Actualiser",
-      skeletonIdle: "Cliquez sur Actualiser pour lire les données d’utilisation Codex actuelles. Les données restent sur cet ordinateur.",
-      skeletonLoading: "Lecture de l’utilisation Codex et des détails quotidiens...",
-      updated: "Données mises à jour : {time}",
-      tooltipPending: "Codex Meter · mise à jour",
-      chart: {
-        source: "Officiel",
-        meter: "Meter",
-        metric: "Indicateur",
-        loading: "Lecture des données du graphique Meter...",
-        empty: "Aucune donnée d’utilisation à afficher pour l’instant.",
-      },
-      noToken: "Impossible de trouver le token Web ChatGPT dans les données bootstrap de la page. Vérifiez que vous êtes connecté, puis actualisez la page.",
-      openAnalyticsFirst: "Ouvrez d’abord la page ChatGPT Codex analytics.",
-      limits: {
-        secondary: "Limite d’utilisation de 5 heures",
-        primary: "Limite d’utilisation hebdomadaire",
-        fallback: "Limite d’utilisation",
-      },
-      sections: {
-        current: "Utilisation quotidienne de ce cycle",
-        currentMeta: "Comptabilisé depuis le {date}",
-        history: "Historique hors cycle",
-        historyRange: "Du {start} au {end}",
-      },
-      metrics: {
-        remaining: ["Quota restant pour ce cycle", "D’après la progression officielle du quota hebdomadaire."],
-        credits: ["Credits utilisés ce cycle", "Total calculé à partir des détails quotidiens."],
-        tokens: ["Total des Tokens ce cycle", "Tous les Tokens additionnés depuis les détails quotidiens."],
-        projected: ["Credits hebdomadaires estimés", "{confidence} : Credits quotidiens ÷ pourcentage officiel utilisé."],
-        projectedUnavailable: ["Synchronisation", "En attente des Credits quotidiens et du pourcentage officiel."],
-        projectionConfidence: {
-          high: "Confiance élevée",
-          medium: "Confiance moyenne",
-          low: "Confiance faible",
-        },
-        projectionLag: "Les détails quotidiens peuvent être en retard ; actualisez plus tard.",
-        cache: ["Taux de cache des entrées", "Part des entrées mises en cache dans tous les Tokens d’entrée."],
-        usd: ["Valeur hebdomadaire estimée", "Basée sur les Credits hebdomadaires estimés à 40 US$/1000."],
-      },
-      table: {
-        empty: "Aucune utilisation Codex n’a été enregistrée pour cette période.",
-        date: "Date",
-        credits: "Credits",
-        tokens: "Total Tokens",
-        inputTokens: "Tokens d’entrée",
-        cache: "Cache",
-        usd: "Valeur estimée",
-        turns: "Tours",
-        total: "Total",
-      },
-    },
-    "ru-RU": {
-      usageDetails: [
-        "Сведения об использовании",
-        "Подробности использования",
-        "Детали использования",
-      ],
-      personalUsage: [
-        "Личное использование",
-        "Индивидуальное использование",
-        "Персональное использование",
-      ],
-      trigger: {
-        title: "Открыть Codex Meter",
-        label: "Codex Meter",
-        loading: "Анализ...",
-      },
-      close: "Закрыть",
-      refresh: "Обновить",
-      skeletonIdle: "Нажмите «Обновить», чтобы считать текущие данные использования Codex. Данные остаются на этом компьютере.",
-      skeletonLoading: "Чтение данных использования Codex и ежедневной детализации...",
-      updated: "Данные обновлены: {time}",
-      tooltipPending: "Codex Meter · обновление",
-      chart: {
-        source: "Официальный",
-        meter: "Meter",
-        metric: "Метрика",
-        loading: "Чтение данных графика Meter...",
-        empty: "Пока нет данных использования для графика.",
-      },
-      noToken: "Не удалось найти веб-токен ChatGPT в bootstrap-данных страницы. Убедитесь, что вы вошли в аккаунт, и обновите страницу.",
-      openAnalyticsFirst: "Сначала откройте страницу аналитики ChatGPT Codex.",
-      limits: {
-        secondary: "Лимит использования за 5 часов",
-        primary: "Недельный лимит использования",
-        fallback: "Лимит использования",
-      },
-      sections: {
-        current: "Ежедневное использование в этом цикле",
-        currentMeta: "Учитывается с {date}",
-        history: "Использование вне текущего цикла",
-        historyRange: "{start} — {end}",
-      },
-      metrics: {
-        remaining: ["Остаток квоты в этом цикле", "По официальному прогрессу недельной квоты."],
-        credits: ["Credits использовано в этом цикле", "Сумма по ежедневной детализации."],
-        tokens: ["Всего Tokens в этом цикле", "Все Tokens, суммированные по ежедневной детализации."],
-        projected: ["Прогноз Credits за неделю", "{confidence}: дневные Credits ÷ официальный процент использования."],
-        projectedUnavailable: ["Синхронизация", "Ожидаем синхронизации дневных Credits и официального процента."],
-        projectionConfidence: {
-          high: "Высокая уверенность",
-          medium: "Средняя уверенность",
-          low: "Низкая уверенность",
-        },
-        projectionLag: "Дневная детализация может запаздывать; обновите позже.",
-        cache: ["Доля попаданий кэша ввода", "Кэшированный ввод как доля всех входных Tokens."],
-        usd: ["Прогноз стоимости за неделю", "По прогнозным недельным Credits из расчета US$40 за 1000."],
-      },
-      table: {
-        empty: "В этом диапазоне дат нет записей использования Codex.",
-        date: "Дата",
-        credits: "Credits",
-        tokens: "Всего Tokens",
-        inputTokens: "Входные Tokens",
-        cache: "Кэш",
-        usd: "Оценочная стоимость",
-        turns: "Раунды",
-        total: "Итого",
-      },
-    },
-    "es-ES": {
-      usageDetails: "Detalles de uso",
-      personalUsage: "Uso personal",
-      trigger: {
-        title: "Abrir Codex Meter",
-        label: "Codex Meter",
-        loading: "Analizando...",
-      },
-      close: "Cerrar",
-      refresh: "Actualizar",
-      skeletonIdle: "Haz clic en Actualizar para leer los datos actuales de uso de Codex. Los datos se guardan solo en este equipo.",
-      skeletonLoading: "Leyendo el uso de Codex y los detalles diarios...",
-      updated: "Datos actualizados: {time}",
-      tooltipPending: "Codex Meter · actualizando",
-      chart: {
-        source: "Oficial",
-        meter: "Meter",
-        metric: "Métrica",
-        loading: "Leyendo los datos del gráfico Meter...",
-        empty: "Aún no hay datos de uso para graficar.",
-      },
-      noToken: "No se encontró el token web de ChatGPT en los datos bootstrap de la página. Asegúrate de haber iniciado sesión y actualiza la página.",
-      openAnalyticsFirst: "Abre primero la página de ChatGPT Codex analytics.",
-      limits: {
-        secondary: "Límite de uso de 5 horas",
-        primary: "Límite de uso semanal",
-        fallback: "Límite de uso",
-      },
-      sections: {
-        current: "Uso diario en este ciclo",
-        currentMeta: "Contabilizado desde {date}",
-        history: "Uso histórico fuera del ciclo",
-        historyRange: "Del {start} al {end}",
-      },
-      metrics: {
-        remaining: ["Cuota restante en este ciclo", "Según el progreso oficial de la cuota semanal."],
-        credits: ["Credits usados en este ciclo", "Total calculado a partir de los detalles diarios."],
-        tokens: ["Tokens totales en este ciclo", "Todos los Tokens sumados desde los detalles diarios."],
-        projected: ["Credits semanales estimados", "{confidence}: Credits diarios ÷ porcentaje oficial usado."],
-        projectedUnavailable: ["Sincronizando", "Esperando los Credits diarios y el porcentaje oficial."],
-        projectionConfidence: {
-          high: "Confianza alta",
-          medium: "Confianza media",
-          low: "Confianza baja",
-        },
-        projectionLag: "Los detalles diarios pueden retrasarse; actualiza más tarde.",
-        cache: ["Tasa de aciertos de caché de entrada", "Entradas en caché como parte de todos los Tokens de entrada."],
-        usd: ["Valor semanal estimado", "Basado en los Credits semanales estimados a US$40/1000."],
-      },
-      table: {
-        empty: "No se registró uso de Codex en este intervalo de fechas.",
-        date: "Fecha",
-        credits: "Credits",
-        tokens: "Tokens totales",
-        inputTokens: "Tokens de entrada",
-        cache: "Caché",
-        usd: "Valor estimado",
-        turns: "Turnos",
-        total: "Total",
-      },
-    },
-    "de-DE": {
-      usageDetails: "Nutzungsdetails",
-      personalUsage: "Persönliche Nutzung",
-      trigger: {
-        title: "Codex Meter öffnen",
-        label: "Codex Meter",
-        loading: "Analysiere...",
-      },
-      close: "Schließen",
-      refresh: "Aktualisieren",
-      skeletonIdle: "Klicke auf Aktualisieren, um die aktuellen Codex-Nutzungsdaten zu laden. Die Daten bleiben auf diesem Computer.",
-      skeletonLoading: "Codex-Nutzung und tägliche Details werden gelesen...",
-      updated: "Daten aktualisiert: {time}",
-      tooltipPending: "Codex Meter · wird aktualisiert",
-      chart: {
-        source: "Offiziell",
-        meter: "Meter",
-        metric: "Kennzahl",
-        loading: "Meter-Diagrammdaten werden gelesen...",
-        empty: "Noch keine Nutzungsdaten für das Diagramm.",
-      },
-      noToken: "Das ChatGPT-Web-Token wurde in den Bootstrap-Daten der Seite nicht gefunden. Stelle sicher, dass du angemeldet bist, und lade die Seite neu.",
-      openAnalyticsFirst: "Öffne zuerst die ChatGPT Codex analytics-Seite.",
-      limits: {
-        secondary: "5-Stunden-Nutzungslimit",
-        primary: "Wöchentliches Nutzungslimit",
-        fallback: "Nutzungslimit",
-      },
-      sections: {
-        current: "Tägliche Nutzung in diesem Zyklus",
-        currentMeta: "Gezählt seit {date}",
-        history: "Nutzung außerhalb dieses Zyklus",
-        historyRange: "{start} bis {end}",
-      },
-      metrics: {
-        remaining: ["Verbleibendes Kontingent in diesem Zyklus", "Aus dem offiziellen Fortschritt des Wochenlimits."],
-        credits: ["In diesem Zyklus genutzte Credits", "Aus den täglichen Nutzungsdetails summiert."],
-        tokens: ["Gesamte Tokens in diesem Zyklus", "Alle Tokens aus den täglichen Details summiert."],
-        projected: ["Geschätzte Wochen-Credits", "{confidence}: tägliche Credits ÷ offizieller Nutzungsanteil."],
-        projectedUnavailable: ["Synchronisierung", "Warte auf tägliche Credits und offiziellen Nutzungsanteil."],
-        projectionConfidence: {
-          high: "Hohe Sicherheit",
-          medium: "Mittlere Sicherheit",
-          low: "Niedrige Sicherheit",
-        },
-        projectionLag: "Tägliche Details können verzögert sein; später aktualisieren.",
-        cache: ["Cache-Trefferquote für Eingaben", "Zwischengespeicherte Eingaben als Anteil aller Eingabe-Tokens."],
-        usd: ["Geschätzter Wochenwert", "Basierend auf geschätzten Wochen-Credits zu US$40/1000."],
-      },
-      table: {
-        empty: "In diesem Datumsbereich wurde keine Codex-Nutzung aufgezeichnet.",
-        date: "Datum",
-        credits: "Credits",
-        tokens: "Tokens gesamt",
-        inputTokens: "Eingabe-Tokens",
-        cache: "Cache",
-        usd: "Geschätzter Wert",
-        turns: "Turns",
-        total: "Gesamt",
-      },
-    },
-  };
+  const { locale, messages, t, formatDate, formatTime } = window.CodexMeterI18n;
 
   const icon = (name, className = "cqc-icon", label = "") =>
     window.CQCIcons?.icon(name, className, label) || "";
@@ -857,125 +169,37 @@ modelTable: {
     </svg>
   `;
 
-  const OFFICIAL_LOCALE_IDS = [
-    "am", "ar", "bg-BG", "bn-BD", "bs-BA", "ca-ES", "cs-CZ", "da-DK",
-    "de-DE", "el-GR", "en-US", "es-419", "es-ES", "et-EE", "fa", "fi-FI",
-    "fr-CA", "fr-FR", "gu-IN", "hi-IN", "hr-HR", "hu-HU", "hy-AM", "id-ID",
-    "is-IS", "it-IT", "ja-JP", "ka-GE", "kk", "kn-IN", "ko-KR", "lt",
-    "lv-LV", "mk-MK", "ml", "mn", "mr-IN", "ms-MY", "my-MM", "nb-NO",
-    "nl-NL", "pa", "pl-PL", "pt-BR", "pt-PT", "ro-RO", "ru-RU", "sk-SK",
-    "sl-SI", "so-SO", "sq-AL", "sr-RS", "sv-SE", "sw-TZ", "ta-IN",
-    "te-IN", "th-TH", "tl", "tr-TR", "uk-UA", "ur", "vi-VN", "zh-CN",
-    "zh-HK", "zh-TW",
-  ];
-
-  const OFFICIAL_LOCALE_BY_LOWER = Object.fromEntries(
-    OFFICIAL_LOCALE_IDS.map((locale) => [locale.toLowerCase(), locale]),
-  );
-
-  const OFFICIAL_LOCALE_ALIASES = {
-    de: "de-DE",
-    en: "en-US",
-    es: "es-ES",
-    "es-419": "es-419",
-    fr: "fr-FR",
-    "fr-ca": "fr-CA",
-    ja: "ja-JP",
-    ru: "ru-RU",
-    zh: "zh-CN",
-    "zh-cn": "zh-CN",
-    "zh-hans": "zh-CN",
-    "zh-hans-cn": "zh-CN",
-    "zh-hk": "zh-HK",
-    "zh-hant": "zh-TW",
-    "zh-hant-hk": "zh-HK",
-    "zh-hant-tw": "zh-TW",
-    "zh-tw": "zh-TW",
-  };
-
-  const normalizedLocaleTag = (locale) =>
-    String(locale || "")
-      .trim()
-      .replaceAll("_", "-")
-      .toLowerCase();
-
-  const canonicalLocale = (locale) => {
-    const normalized = normalizedLocaleTag(locale);
-    if (!normalized) return "en-US";
-    if (OFFICIAL_LOCALE_BY_LOWER[normalized]) return OFFICIAL_LOCALE_BY_LOWER[normalized];
-    if (OFFICIAL_LOCALE_ALIASES[normalized]) return OFFICIAL_LOCALE_ALIASES[normalized];
-
-    const parts = normalized.split("-");
-    for (let size = parts.length - 1; size >= 1; size -= 1) {
-      const candidate = parts.slice(0, size).join("-");
-      if (OFFICIAL_LOCALE_BY_LOWER[candidate]) return OFFICIAL_LOCALE_BY_LOWER[candidate];
-      if (OFFICIAL_LOCALE_ALIASES[candidate]) return OFFICIAL_LOCALE_ALIASES[candidate];
+  // The host's date order follows the host or browser language, not the extension UI, which may be an English fallback.
+  const getPageLocale = () => {
+    const tag =
+      chatGptClient.bootstrapLocale() ||
+      document.documentElement.lang ||
+      navigator.languages?.[0] ||
+      navigator.language;
+    try {
+      return tag ? new Intl.Locale(tag.replaceAll("_", "-")).toString() : locale;
+    } catch {
+      return locale;
     }
-    return "en-US";
   };
-
-  const rawLocale = () =>
-    chatGptClient.bootstrapLocale() ||
-    document.documentElement.lang ||
-    navigator.languages?.[0] ||
-    navigator.language;
-
-  const getPageLocale = () => canonicalLocale(rawLocale());
-
-  const getLocale = () => {
-    const locale = getPageLocale();
-    if (MESSAGES[locale]) return locale;
-    const languageFallback = {
-      en: "en-US",
-      es: "es-ES",
-      fr: "fr-FR",
-    }[locale.split("-")[0]];
-    if (languageFallback && MESSAGES[languageFallback]) return languageFallback;
-    return "en-US";
-  };
-
-  const messageValue = (key, locale = getLocale()) =>
-    key.split(".").reduce((value, part) => value?.[part], MESSAGES[locale]) ??
-    key.split(".").reduce((value, part) => value?.[part], MESSAGES["en-US"]) ??
-    key;
-
-  const firstMessage = (value) => (Array.isArray(value) ? value[0] : value);
-
-  const t = (key, vars = {}) => {
-    let value = messageValue(key);
-    value = firstMessage(value);
-    return String(value).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
-  };
-
-  const knownText = (key) =>
-    [
-      ...new Set(
-        Object.keys(MESSAGES)
-          .flatMap((locale) => {
-            const value = messageValue(key, locale);
-            return Array.isArray(value) ? value : [value];
-          })
-          .filter(Boolean),
-      ),
-    ];
 
   const reportService = window.CodexMeterReportService.createReportService({
     chatGptClient,
     config: CONFIG,
     domain,
-    getPageLocale,
+    locale,
     getDateRange: () => usagePage.readDateRange(getPageLocale()),
     pageHref: () => location.href,
     reportRepository,
     translate: t,
   });
 
-  const fmtNum = (value, digits = 2) => {
-    return domain.formatNumber(value, getPageLocale(), digits);
-  };
-
-  const fmtCredits = domain.formatCredits;
-  const fmtUsd = (credits) => domain.formatUsd(credits, CONFIG.USD_PER_CREDIT);
+  const fmtNum = (value) => domain.formatNumber(value, locale);
+  const fmtCredits = (value, digits) => domain.formatCredits(value, digits, locale);
+  const fmtUsd = (credits) => domain.formatUsd(credits, CONFIG.USD_PER_CREDIT, locale);
+  const fmtPercent = (ratio, digits = 0) => n(ratio).toLocaleString(locale, {
+    style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits,
+  });
 
   const escapeHtml = (value) =>
     String(value ?? "")
@@ -1060,7 +284,7 @@ modelTable: {
       .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
 
   const findKnownHeading = (key) => {
-    const labels = knownText(key);
+    const labels = Object.values(messages).flatMap((copy) => copy[key]);
     return (
       mainHeadings().find((heading) => {
         const text = elementText(heading);
@@ -1145,6 +369,7 @@ modelTable: {
     let label = labelHost.querySelector(":scope > .cqm-meter-period-label");
     if (!label) {
       label = document.createElement("span");
+      label.lang = locale;
       label.className = "cqm-meter-period-label";
       label.setAttribute("aria-live", "polite");
       labelHost.insertBefore(label, sourceLabel.nextSibling);
@@ -1159,7 +384,7 @@ modelTable: {
     const selectedDate = index == null ? null : renderedMeterChartRows[index]?.date;
     const text = selectedDate
       ? formatAxisDate(selectedDate)
-      : `${formatPeriodDate(renderedMeterChartRows[0]?.date || scope.startDate)} – ${formatPeriodDate(
+      : `${formatDate(renderedMeterChartRows[0]?.date || scope.startDate)} – ${formatDate(
           renderedMeterChartRows.at(-1)?.date || scope.endDate,
         )}`;
     fadeMeterText(label, text);
@@ -1186,6 +411,7 @@ modelTable: {
     if (!button) {
       button = document.createElement("button");
       button.id = IDS.button;
+      button.lang = locale;
       button.type = "button";
       button.className = "cqm-detail-button";
       button.addEventListener("click", (event) => {
@@ -1249,6 +475,7 @@ modelTable: {
     if (!controls) {
       controls = document.createElement("div");
       controls.id = CHART_IDS.controls;
+      controls.lang = locale;
       controls.dataset.cqmContentVersion = CONTENT_SCRIPT_VERSION;
     }
     if (controls.parentElement !== toolbar) toolbar.appendChild(controls);
@@ -1259,6 +486,7 @@ modelTable: {
       switcher.id = CHART_IDS.switcher;
       switcher.className = "cqm-chart-switcher";
       switcher.setAttribute("role", "tablist");
+      switcher.setAttribute("aria-label", t("sections.chart"));
       switcher.addEventListener("click", (event) => {
         const button = event.target.closest("[data-cqm-chart-mode]");
         if (!button || !switcher.contains(button)) return;
@@ -1269,7 +497,7 @@ modelTable: {
       });
     }
 
-    const switcherRenderKey = `${getLocale()}|${t("chart.source")}|${t("chart.meter")}`;
+    const switcherRenderKey = `${locale}|${t("chart.source")}|${t("chart.meter")}`;
     const switcherHtml = `
       <button type="button" role="tab" data-cqm-chart-mode="${CHART_MODES.source}">
         ${escapeHtml(t("chart.source"))}
@@ -1304,7 +532,7 @@ modelTable: {
         }
       });
     }
-    const metricRenderKey = `${getLocale()}|${meterChartMetric}`;
+    const metricRenderKey = `${locale}|${meterChartMetric}`;
     if (metric.dataset.renderKey !== metricRenderKey) {
       metric.dataset.renderKey = metricRenderKey;
       setHtmlIfChanged(metric, renderMeterMetricControl());
@@ -1350,6 +578,7 @@ modelTable: {
     if (!view) {
       view = document.createElement("div");
       view.id = CHART_IDS.view;
+      view.lang = locale;
       view.className = "cqm-meter-chart-view";
       view.dataset.cqmContentVersion = CONTENT_SCRIPT_VERSION;
       view.addEventListener("pointermove", handleMeterChartPointerMove);
@@ -1591,6 +820,7 @@ modelTable: {
       <button
         type="button"
         class="cqm-chart-metric-button"
+        aria-label="${escapeHtml(t("chart.metric") + ": " + current.label)}"
         aria-haspopup="menu"
         aria-expanded="false"
       >
@@ -1644,7 +874,7 @@ modelTable: {
 
   const meterGroupingRenderKey = () => {
     const rows = groupingAvailabilityRows();
-    return `${getLocale()}|${meterChartMetric}|${currentMeterChartGrouping(rows)}|${meterGroupingOptions(rows)
+    return `${locale}|${meterChartMetric}|${currentMeterChartGrouping(rows)}|${meterGroupingOptions(rows)
       .map((option) => `${option.key}:${option.available}`)
       .join("|")}`;
   };
@@ -1702,7 +932,7 @@ modelTable: {
   const refreshMeterChartControls = () => {
     const metric = document.getElementById(CHART_IDS.metric);
     if (metric) {
-      metric.dataset.renderKey = `${getLocale()}|${meterChartMetric}`;
+      metric.dataset.renderKey = `${locale}|${meterChartMetric}`;
       setHtmlIfChanged(metric, renderMeterMetricControl());
       setDatasetIfChanged(metric, "open", "false");
       updateMeterMetricControl(metric);
@@ -2039,7 +1269,7 @@ modelTable: {
           .join(",")}`,
       )
       .join("|");
-    const key = `${getLocale()}|${meterChartMetric}|${grouping}|${scope.key}|${chartWidth}|${[...hidden]
+    const key = `${locale}|${meterChartMetric}|${grouping}|${scope.key}|${chartWidth}|${[...hidden]
       .sort()
       .join(",")}|${rowDigest}`;
     renderedMeterChartRows = rows;
@@ -2215,8 +1445,8 @@ modelTable: {
   });
 
   const meterSeriesLabel = (series) => {
-    if (!series) return t("chart.other");
-    if (series.key === "unclassified") return t("chart.other");
+    if (!series || series.key === "unclassified") return t("chart.other");
+    if (series.key === "unknown") return t("unknown");
     if (series.key === "total") return currentMeterMetricOption().label;
     const tokenLabel = {
       uncachedInput: t("chart.series.uncachedInput"),
@@ -2270,7 +1500,7 @@ modelTable: {
   const formatMeterPercent = (share) => {
     if (share == null) return "—";
     try {
-      const formatter = new Intl.NumberFormat(getPageLocale(), {
+      const formatter = new Intl.NumberFormat(locale, {
         style: "percent",
         maximumFractionDigits: 1,
       });
@@ -2755,22 +1985,14 @@ modelTable: {
     if (value == null) return "—";
     if (meterChartMetric === CHART_METRICS.tokens) return fmtNum(value);
     if (meterChartMetric === CHART_METRICS.usd) return fmtUsd(value);
-    if (meterChartMetric === CHART_METRICS.turns) return String(Math.round(value));
+    if (meterChartMetric === CHART_METRICS.turns) return Math.round(value).toLocaleString(locale);
     return fmtCredits(value, value >= 100 ? 0 : 1);
   };
 
   const formatAxisDate = (dateKey) => {
     const date = new Date(`${dateKey}T12:00:00`);
     try {
-      return new Intl.DateTimeFormat(getPageLocale(), { month: "short", day: "numeric" }).format(date);
-    } catch {
-      return dateKey;
-    }
-  };
-
-  const formatPeriodDate = (dateKey) => {
-    try {
-      return new Intl.DateTimeFormat(getPageLocale(), { year: "numeric", month: "numeric", day: "numeric" }).format(new Date(`${dateKey}T12:00:00`));
+      return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(date);
     } catch {
       return dateKey;
     }
@@ -2779,7 +2001,7 @@ modelTable: {
   const formatTooltipDate = (dateKey) => {
     const date = new Date(`${dateKey}T12:00:00`);
     try {
-      return new Intl.DateTimeFormat(getPageLocale(), {
+      return new Intl.DateTimeFormat(locale, {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -2992,7 +2214,7 @@ modelTable: {
         <div class="cqm-chart-tooltip-row cqm-chart-tooltip-total cqm-meter-tooltip-total">
           <span class="cqm-chart-tooltip-label">${escapeHtml(t("table.total"))}</span>
           <strong class="cqm-chart-tooltip-value">${escapeHtml(formatMeterMetricValue(reportedTotal))}</strong>
-          <span class="cqm-chart-tooltip-percent">${reportedTotal > 0 ? "100%" : "0%"}</span>
+          <span class="cqm-chart-tooltip-percent">${fmtPercent(reportedTotal > 0 ? 1 : 0)}</span>
         </div>
       </div>
     `;
@@ -3146,22 +2368,22 @@ modelTable: {
     ensureChromeRuntimeListener.didInstall = true;
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message?.type === "CQC_CAPTURE_QUOTA_ARCHIVE") {
-        if (!isAnalyticsRoute()) { sendResponse({ ok: false, error: "请先打开分析页。" }); return false; }
+        if (!isAnalyticsRoute()) { sendResponse({ ok: false, errorCode: "openAnalyticsFirst" }); return false; }
         window.CodexMeterQuotaArchiveService.capture({
           report: latestReport,
           client: chatGptClient,
           persist: async (report) => {
             const result = await chrome.runtime.sendMessage({ type: "CQC_ARCHIVE_REPORT", report });
-            if (!result?.ok) throw new Error(result?.error || "归档失败");
+            if (!result?.ok) throw Object.assign(new Error("Archive failed"), { i18nKey: result?.errorCode || "errors.saveFailed" });
           },
         }).then(() => sendResponse({ ok: true }),
-          (error) => sendResponse({ ok: false, error: error.message || String(error) }));
+          (error) => sendResponse({ ok: false, errorCode: error.i18nKey || "errors.captureFailed" }));
         return true;
       }
       if (message?.type !== "CQC_RUN_ANALYSIS") return false;
       runAnalysis({ openPanel: message.openPanel !== false })
         .then((report) => sendResponse({ ok: true, report: compactReport(report) }))
-        .catch((error) => sendResponse({ ok: false, error: error.message || String(error) }));
+        .catch((error) => sendResponse({ ok: false, errorCode: error.i18nKey || "errors.loadFailed" }));
       return true;
     });
   };
@@ -3187,7 +2409,6 @@ modelTable: {
     }
 
     let panel = document.getElementById(IDS.panel);
-    const locale = getLocale();
     const bindPanelActions = () => {
       panel.querySelector("[data-cqc-close]")?.addEventListener("click", closePanel);
       panel.querySelector("[data-cqc-refresh]")?.addEventListener("click", () => runAnalysis({ openPanel: true }));
@@ -3197,6 +2418,7 @@ modelTable: {
     if (!panel) {
       panel = document.createElement("section");
       panel.id = IDS.panel;
+      panel.lang = locale;
       panel.setAttribute("role", "dialog");
       panel.setAttribute("aria-modal", "true");
       panel.setAttribute("aria-labelledby", "codex-meter-dialog-title");
@@ -3319,7 +2541,7 @@ modelTable: {
 
   const runAnalysis = async ({ openPanel: shouldOpenPanel = true } = {}) => {
     if (!isAnalyticsRoute()) {
-      throw new Error(t("openAnalyticsFirst"));
+      throw Object.assign(new Error(t("openAnalyticsFirst")), { i18nKey: "openAnalyticsFirst" });
     }
     if (isRunning) return latestReport;
     isRunning = true;
@@ -3338,7 +2560,7 @@ modelTable: {
       if (ENABLE_CHART_TOOLTIP_ENHANCER) scheduleChartTooltipEnhance();
       return latestReport;
     } catch (error) {
-      setStatus(error.message || String(error), "error");
+      setStatus(t(error.i18nKey || "errors.loadFailed"), "error");
       throw error;
     } finally {
       isRunning = false;
@@ -3362,7 +2584,7 @@ modelTable: {
   };
 
   const renderReportBody = (report) => `
-      <div class="cqc-status">${icon("check")}<span>${escapeHtml(t("updated", { time: report.capturedAtLocal }))}</span></div>
+      <div class="cqc-status">${icon("check")}<span>${escapeHtml(t("updated", { time: formatTime(report.capturedAt, report.capturedAtLocal) }))}</span></div>
       <div class="cqc-data-delay-notice">${icon("alert")}<span>${escapeHtml(t("dataDelayNotice"))}</span></div>
       ${renderSummaryCards(report)}
       ${renderModelTokenSection(report)}
@@ -3370,7 +2592,7 @@ modelTable: {
         t("sections.current"),
         report.currentCycleList,
         report.currentStats,
-        t("sections.currentMeta", { date: report.cycleStartDate }),
+        t("sections.currentMeta", { date: formatDate(report.cycleStartDate) }),
         "current",
       )}
       ${
@@ -3414,10 +2636,11 @@ modelTable: {
 
   const renderQuotaCard = (iconName, key, limitWindow, tone) => {
     const remaining = limitWindow?.remainingPercent;
-    const value = remaining == null ? t("quota.unavailable") : `${remaining.toFixed(1)}%`;
+    const value = remaining == null ? t("quota.unavailable") : fmtPercent(remaining / 100, 1);
+    const reset = limitWindow?.resetAtIso || (limitWindow?.resetAt && limitWindow.resetAt * 1000);
     const hint = [
       t(`quota.${key}.1`),
-      limitWindow?.resetAtLocal ? t("quota.reset", { time: limitWindow.resetAtLocal }) : "",
+      reset || limitWindow?.resetAtLocal ? t("quota.reset", { time: formatTime(reset, limitWindow.resetAtLocal) }) : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -3531,7 +2754,7 @@ modelTable: {
         ${renderMetricCard("coins", t("metrics.credits.0"), fmtCredits(stats.credits, 2), "mint", false, t("metrics.credits.1"))}
         ${renderMetricCard("cpu", t("metrics.tokens.0"), fmtNum(stats.tokens), "blue", false, t("metrics.tokens.1"))}
         ${renderMetricCard("trendingUp", t("metrics.projected.0"), projection.value, "amber", false, projection.hint)}
-        ${renderMetricCard("layers", t("metrics.cache.0"), `${(stats.cacheRatio * 100).toFixed(1)}%`, "violet", false, t("metrics.cache.1"))}
+        ${renderMetricCard("layers", t("metrics.cache.0"), fmtPercent(stats.cacheRatio, 1), "violet", false, t("metrics.cache.1"))}
         ${renderMetricCard("wallet", t("metrics.usd.0"), projection.usdValue, "ink", false, projection.usdHint)}
         ${hasModelTokenData ? renderMetricCard("cpu", t("metrics.weightedUsage.0"), weighted.current > 0 ? `~${fmtCredits(weighted.current, weighted.current >= 1000 ? 0 : 1)}` : weightedUnavailable, "blue", false, t("metrics.weightedUsage.1")) : ""}
       </div>
@@ -3545,8 +2768,8 @@ modelTable: {
     const totals = stats.totals || {};
     const coverage = Math.floor(n(totals.rateCoverage) * 1000) / 10;
     const meta = t("sections.modelsMeta", {
-      coverage,
-      date: report.tokenRateCardDate || "--",
+      coverage: (coverage / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 }),
+      date: formatDate(report.tokenRateCardDate),
     });
     return `
       <div class="cqc-section-title">
@@ -3578,12 +2801,12 @@ modelTable: {
                     : t("modelTable.unavailable");
                 return `
                   <tr>
-                    <td class="cqc-model-name">${escapeHtml(model.model)}</td>
+                    <td class="cqc-model-name">${escapeHtml(model.model === "unknown" ? t("unknown") : model.model)}</td>
                     <td class="cqc-mono">${fmtNum(model.tokens)}</td>
                     <td class="cqc-mono">${fmtNum(model.uncachedInputTokens)}</td>
                     <td class="cqc-mono">${fmtNum(model.cachedInputTokens)}</td>
                     <td class="cqc-mono">${fmtNum(model.outputTokens)}</td>
-                    <td class="cqc-mono">${(modelCacheRatio * 100).toFixed(0)}%</td>
+                    <td class="cqc-mono">${fmtPercent(modelCacheRatio)}</td>
                     <td class="cqc-mono">${escapeHtml(equivalent)}</td>
                   </tr>
                 `;
@@ -3597,7 +2820,7 @@ modelTable: {
               <td class="cqc-mono">${fmtNum(totals.uncachedInputTokens)}</td>
               <td class="cqc-mono">${fmtNum(totals.cachedInputTokens)}</td>
               <td class="cqc-mono">${fmtNum(totals.outputTokens)}</td>
-              <td class="cqc-mono">${(n(totals.cacheRatio) * 100).toFixed(0)}%</td>
+              <td class="cqc-mono">${fmtPercent(totals.cacheRatio)}</td>
               <td class="cqc-mono">${fmtCredits(totals.creditEquivalent, totals.creditEquivalent >= 1000 ? 0 : 2)}</td>
             </tr>
           </tfoot>
@@ -3658,13 +2881,13 @@ modelTable: {
                 const credits = n(totals.credits);
                 return `
                   <tr>
-                    <td>${escapeHtml(row.date)}</td>
+                    <td>${escapeHtml(formatDate(row.date))}</td>
                     <td class="cqc-mono">${fmtCredits(credits)}</td>
                     <td class="cqc-mono">${fmtNum(tokenTotal(totals))}</td>
                     <td class="cqc-mono">${fmtNum(tokenInput(totals))}</td>
-                    <td class="cqc-mono">${(cacheRatio(totals) * 100).toFixed(0)}%</td>
+                    <td class="cqc-mono">${fmtPercent(cacheRatio(totals))}</td>
                     <td>${escapeHtml(fmtUsd(credits))}</td>
-                    <td>${escapeHtml(totals.turns || 0)}</td>
+                    <td>${n(totals.turns).toLocaleString(locale)}</td>
                   </tr>
                 `;
               })
@@ -3676,9 +2899,9 @@ modelTable: {
               <td class="cqc-mono">${fmtCredits(stats.credits)}</td>
               <td class="cqc-mono">${fmtNum(stats.tokens)}</td>
               <td class="cqc-mono">${fmtNum(stats.inputTokens)}</td>
-              <td class="cqc-mono">${(stats.cacheRatio * 100).toFixed(0)}%</td>
+              <td class="cqc-mono">${fmtPercent(stats.cacheRatio)}</td>
               <td>${escapeHtml(fmtUsd(stats.credits))}</td>
-              <td>${escapeHtml(stats.turns)}</td>
+              <td>${n(stats.turns).toLocaleString(locale)}</td>
             </tr>
           </tfoot>
         </table>
@@ -3689,8 +2912,8 @@ modelTable: {
   const historyRange = (rows) => {
     const sorted = [...rows].sort((a, b) => String(a.date).localeCompare(String(b.date)));
     return t("sections.historyRange", {
-      start: sorted[0]?.date || "",
-      end: sorted.at(-1)?.date || "",
+      start: formatDate(sorted[0]?.date),
+      end: formatDate(sorted.at(-1)?.date),
     });
   };
 
@@ -3814,7 +3037,7 @@ modelTable: {
           return report;
         })
         .catch((error) => {
-          passiveReportError = error.message || String(error);
+          passiveReportError = t(error.i18nKey || "errors.loadFailed");
           failedPassiveScopeKey = requestedScopeKey;
           if (usageChartMode === CHART_MODES.meter) renderMeterChartView();
           return latestReport;
@@ -4161,18 +3384,7 @@ modelTable: {
     const month = String(Number(paddedMonth));
     const day = String(Number(paddedDay));
     const date = new Date(`${dateKey}T12:00:00`);
-    const locales = [
-      getPageLocale(),
-      "en-US",
-      "zh-CN",
-      "zh-TW",
-      "zh-HK",
-      "ja-JP",
-      "fr-FR",
-      "ru-RU",
-      "es-ES",
-      "de-DE",
-    ];
+    const locales = [getPageLocale(), ...Object.keys(messages)];
     const intlVariants = locales.flatMap((locale) =>
       [
         { year: "numeric", month: "short", day: "numeric" },
@@ -4203,18 +3415,16 @@ modelTable: {
     const sorted = [...rows].sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const stats = domain.getStats(sorted);
     const dateLabel =
-      sorted.length === 1
-        ? sorted[0].date
-        : `${sorted[0]?.date || ""} - ${sorted.at(-1)?.date || ""}`;
+      sorted.length === 1 ? formatDate(sorted[0].date) : historyRange(sorted);
     return `
       <div class="cqc-chart-tooltip-title">Codex Meter · ${escapeHtml(dateLabel)}</div>
       <div class="cqc-chart-tooltip-grid">
         <span>${escapeHtml(t("table.credits"))}</span><strong>${fmtCredits(stats.credits)}</strong>
         <span>${escapeHtml(t("table.tokens"))}</span><strong>${fmtNum(stats.tokens)}</strong>
         <span>${escapeHtml(t("table.inputTokens"))}</span><strong>${fmtNum(stats.inputTokens)}</strong>
-        <span>${escapeHtml(t("table.cache"))}</span><strong>${(stats.cacheRatio * 100).toFixed(0)}%</strong>
+        <span>${escapeHtml(t("table.cache"))}</span><strong>${fmtPercent(stats.cacheRatio)}</strong>
         <span>${escapeHtml(t("table.usd"))}</span><strong>${escapeHtml(fmtUsd(stats.credits))}</strong>
-        <span>${escapeHtml(t("table.turns"))}</span><strong>${escapeHtml(stats.turns)}</strong>
+        <span>${escapeHtml(t("table.turns"))}</span><strong>${n(stats.turns).toLocaleString(locale)}</strong>
       </div>
     `;
   };

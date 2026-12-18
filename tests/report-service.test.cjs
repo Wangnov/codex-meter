@@ -36,7 +36,7 @@ const addDays = (date, days) => {
 
 const normalize = (value) => JSON.parse(JSON.stringify(value));
 
-const createHarness = ({ getDateRange, dailyRows = [], usage = { rate_limit: {} } } = {}) => {
+const createHarness = ({ getDateRange, dailyRows = [], usage = { rate_limit: {} }, save = async () => {} } = {}) => {
   const window = {};
   vm.runInNewContext(reportServiceSource, { Date: FixedDate, window });
 
@@ -67,14 +67,20 @@ const createHarness = ({ getDateRange, dailyRows = [], usage = { rate_limit: {} 
     config: { LOOKBACK_DAYS: 45 },
     domain,
     getDateRange,
-    getPageLocale: () => "zh-CN",
+    locale: "zh-CN",
     pageHref: () => "https://chatgpt.com/settings/usage?tab=analytics",
-    reportRepository: { save: async () => {} },
+    reportRepository: { save },
     translate: (key) => key,
   });
 
   return { requests, service, statsInputs };
 };
+
+test("a failed snapshot write reports a local storage error and preserves the cause", async () => {
+  const cause = new Error("storage unavailable");
+  const { service } = createHarness({ save: async () => { throw cause; } });
+  await assert.rejects(service.refreshReport(), { i18nKey: "errors.storageFailed", cause });
+});
 
 test("默认请求仍覆盖最近 45 天至明日", async () => {
   const { requests, service } = createHarness();

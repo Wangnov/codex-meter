@@ -30,9 +30,14 @@ This extension is intentionally buildless, so each layer is loaded as a classic 
 - `shared/config.js`
   - Shared configuration, DOM ids, route constants, and route checks.
 
+- `shared/i18n.js`
+  - Resolves the browser UI language synchronously via `chrome.i18n.getUILanguage()` and defaults to English for unsupported languages.
+  - Provides translations and date formatting for the popup, panel, charts and archive history. The popup and history translate their markup before showing it.
+  - Keep keys and placeholders in sync across the nine dictionaries. Run `node --test tests/i18n.test.cjs` from the repository root to check them before fallback.
+
 - `content.js`
   - Content-page composition root and ChatGPT usage-page presentation.
-  - Owns locale copy, button placement, modal rendering, exports, and route observer wiring.
+  - Owns button placement, modal rendering, exports, and route observer wiring. The ChatGPT locale is used to parse the original chart dates.
   - Owns chart dimensions, series visibility, pointer and keyboard date selection, and period/day legend presentation.
   - Keeps chart nodes stable across interactions and transitions rendered geometry and visibility using the official motion timing, with immediate final states when reduced motion is enabled.
 

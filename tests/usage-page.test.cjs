@@ -40,3 +40,18 @@ test("官方选中单日后仍保留完整历史区间", () => {
   assert.equal(fromDay("2026/9/30 – 2026/10/6", 1, 7, "zh-CN"), null);
   assert.equal(fromDay("2026年9月30日", 0, 7, "zh-CN"), null);
 });
+
+test("host dates keep the browser language when the extension UI falls back to English", () => {
+  const content = fs.readFileSync(path.join(__dirname, "../codex-meter-extension/content.js"), "utf8");
+  // The i18n module falls back to en-US for an unsupported browser language such as it-IT.
+  const page = {
+    window: {}, Intl, Date, locale: "en-US",
+    chatGptClient: { bootstrapLocale: () => "" },
+    document: { documentElement: { lang: "" } },
+    navigator: { languages: ["it-IT"], language: "it-IT" },
+  };
+  const source = content.slice(content.indexOf("  const getPageLocale ="), content.indexOf("  const reportService ="));
+  vm.runInNewContext(`${source}\nthis.pageLocale = getPageLocale;`, page);
+  assert.equal(page.pageLocale(), "it-IT");
+  assert.deepEqual(parse("03/04/2026 – 09/04/2026", page.pageLocale()), { startDate: "2026-04-03", endDate: "2026-04-09" });
+});

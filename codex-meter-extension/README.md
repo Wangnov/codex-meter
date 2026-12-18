@@ -11,7 +11,7 @@ Local Chrome extension for the usage analytics page in ChatGPT settings.
 - Keeps the modal at a stable size with a skeleton loading state while data is being fetched.
 - Uses the current ChatGPT settings surface, text, and border color tokens so the modal follows the light or dark theme.
 - Matches the official Usage history chart dimensions, legend typography, colors, and controls, with smooth transitions and reduced motion support.
-- Follows the ChatGPT page locale from `client-bootstrap.locale` / `html[lang]` using official-style locale IDs. Included UI copy: `zh-CN`, `zh-TW`, `zh-HK`, `en-US`, `ja-JP`, `fr-FR`, `ru-RU`, `es-ES`, and `de-DE`, with English fallback.
+- Uses the browser’s display language for the entire extension. Supported locales are `zh-CN`, `zh-TW`, `zh-HK`, `en-US`, `ja-JP`, `fr-FR`, `ru-RU`, `es-ES` and `de-DE`. Other languages default to English. The ChatGPT page language is used only to interpret the host page’s content, including dates.
 - Reads the private same-origin `wham` usage endpoints available to the page.
 - Shows current-cycle credits, total tokens, input tokens, cache hit rate, estimated USD value, and daily usage rows in the page modal.
 - Separately shows ordinary Codex and Spark 5-hour/weekly quota windows without mixing their percentages.

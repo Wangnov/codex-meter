@@ -240,13 +240,11 @@ button {
 }
 
 .setting-title {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--cqc-text);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .setting-hint {
@@ -354,30 +352,26 @@ button {
 
 .info-card span {
   display: block;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--cqc-text-secondary);
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .info-card strong {
   display: block;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   margin-top: 6px;
   color: var(--cqc-text);
   font-size: 15px;
   font-weight: 500;
   line-height: 22px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+.archive-actions,
 .cqc-footer {
   display: flex;
-  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
@@ -410,14 +404,15 @@ button {
 
 .cqc-text-button {
   min-width: 0;
+  height: auto;
+  min-height: 36px;
   flex: 1 1 0;
-  padding: 0 10px;
-  white-space: nowrap;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
 }
 
 .cqc-text-button span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .cqc-text-button:hover,

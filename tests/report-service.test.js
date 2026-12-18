@@ -84,7 +84,7 @@ const makeService = ({ breakdownFails = false } = {}) => {
         TOKEN_RATE_CARD_URL: "https://learn.chatgpt.com/docs/pricing",
       },
       domain,
-      getPageLocale: () => "en-US",
+      locale: "en-US",
       pageHref: () => "https://chatgpt.com/codex/cloud/settings/analytics",
       reportRepository: { save: async () => {} },
       translate: (key) => key,

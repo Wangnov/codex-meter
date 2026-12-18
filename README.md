@@ -63,7 +63,7 @@
 - Tokens 可按组成或使用端分组，轮数支持按模型分组；Credits 与折算金额默认按使用端展示，仅在接口提供有效模型额度明细时开放按模型查看
 - 使用当前 ChatGPT 设置页的表面、文字和边框颜色令牌，跟随浅色 / 深色主题
 - 图表高度、柱宽、圆角、图例字号和控件尺寸对齐官方组件；指标、分组、系列和日期变化平滑过渡，并遵循减少动态效果设置
-- 按页面 locale 自动切换文案，内置 `zh-CN`、`zh-TW`、`zh-HK`、`en-US`、`ja-JP`、`fr-FR`、`ru-RU`、`es-ES`、`de-DE`
+- 扩展弹窗、页面内面板、图表和归档历史均使用浏览器界面语言。支持 `zh-CN`、`zh-TW`、`zh-HK`、`en-US`、`ja-JP`、`fr-FR`、`ru-RU`、`es-ES`、`de-DE`，其他语言默认使用英语。
 - 统计本周期 Credits、总 Tokens、输入 Tokens、缓存命中率、推算周额度和折算金额
 - 展示本周期每日明细和周期外历史明细
 - 支持 JSON / CSV 导出
@@ -166,7 +166,7 @@ It does not require another login and does not store your ChatGPT Web token. Whe
 - Groups Tokens by composition or client and turns by model; Credits and estimated value default to client breakdowns, with model grouping available only when the API supplies valid model credit details
 - Uses the current ChatGPT settings surface, text, and border color tokens and follows light / dark theme
 - Matches official chart dimensions, bar widths, corner radii, typography, and controls; transitions between metrics, groups, series, and dates respect reduced motion preferences
-- Follows the page locale, with copy for `zh-CN`, `zh-TW`, `zh-HK`, `en-US`, `ja-JP`, `fr-FR`, `ru-RU`, `es-ES`, and `de-DE`
+- Uses the browser’s display language for the popup, in-page panel, charts and archive history. Supports `zh-CN`, `zh-TW`, `zh-HK`, `en-US`, `ja-JP`, `fr-FR`, `ru-RU`, `es-ES` and `de-DE`. Other languages default to English.
 - Shows cycle Credits, total Tokens, input Tokens, cache hit rate, projected weekly Credits, and estimated USD value
 - Shows current-cycle daily rows and out-of-cycle history rows
 - Exports JSON and CSV

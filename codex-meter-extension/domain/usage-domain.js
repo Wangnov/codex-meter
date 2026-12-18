@@ -223,17 +223,14 @@
   };
 
   const formatNumber = (value, locale, digits = 2) => {
-    const num = n(value);
-    if (Math.abs(num) >= 1e9) return `${(num / 1e9).toFixed(digits)}B`;
-    if (Math.abs(num) >= 1e6) return `${(num / 1e6).toFixed(digits)}M`;
-    if (Math.abs(num) >= 1e3) return `${(num / 1e3).toFixed(digits)}K`;
-    return num.toLocaleString(locale || undefined);
+    return n(value).toLocaleString(locale, { notation: "compact", maximumFractionDigits: digits });
   };
 
-  const formatCredits = (value, digits = 3) => n(value).toFixed(digits);
+  const formatCredits = (value, digits = 3, locale) =>
+    n(value).toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-  const formatUsd = (credits, usdPerCredit) =>
-    `$ ${(n(credits) * n(usdPerCredit)).toFixed(2)}`;
+  const formatUsd = (credits, usdPerCredit, locale) =>
+    (n(credits) * n(usdPerCredit)).toLocaleString(locale, { style: "currency", currency: "USD" });
 
   const DAY_SECONDS = 24 * 60 * 60;
 

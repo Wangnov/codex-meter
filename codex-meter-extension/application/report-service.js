@@ -6,7 +6,7 @@
     config,
     domain,
     getDateRange,
-    getPageLocale,
+    locale,
     pageHref,
     reportRepository,
     translate,
@@ -62,7 +62,7 @@
 
     const buildReport = async () => {
       const token = chatGptClient.getBootstrapToken();
-      if (!token) throw new Error(translate("noToken"));
+      if (!token) throw Object.assign(new Error(translate("noToken")), { i18nKey: "noToken" });
 
       const now = new Date();
       const defaultEndDate = domain.localDate(domain.addDays(now, 1));
@@ -75,11 +75,11 @@
       const usage = await chatGptClient.apiGet("/backend-api/wham/usage", token);
       const windows = domain.extractOrdinaryLimitWindows(usage?.rate_limit || {}, {
         labelFromPath,
-        locale: getPageLocale(),
+        locale,
       });
       const customWindows = domain.extractAdditionalLimitWindows(usage?.additional_rate_limits, {
         labelFromPath,
-        locale: getPageLocale(),
+        locale,
       });
       const primaryWindow =
         windows.find(
@@ -118,7 +118,7 @@
         id: `${Date.now()}`,
         accountScope: usage?.account_id && usage?.user_id ? `${usage.account_id}:${usage.user_id}` : null,
         capturedAt: now.toISOString(),
-        capturedAtLocal: now.toLocaleString(getPageLocale()),
+        capturedAtLocal: now.toLocaleString(locale),
         pageUrl: pageHref(),
         startDate,
         endDate,
@@ -146,7 +146,11 @@
 
     const refreshReport = async () => {
       const report = await buildReport();
-      await reportRepository.save(report);
+      try {
+        await reportRepository.save(report);
+      } catch (cause) {
+        throw Object.assign(new Error(translate("errors.storageFailed"), { cause }), { i18nKey: "errors.storageFailed" });
+      }
       return report;
     };
 
