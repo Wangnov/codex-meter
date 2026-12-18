@@ -6,8 +6,8 @@ Local Chrome extension for the usage analytics page in ChatGPT settings.
 
 - Adds a `Codex Meter` button beside Usage history on `https://chatgpt.com/settings/usage?tab=analytics`.
 - Opens an in-page modal styled with the current ChatGPT theme for Credits, token totals, cache hit rate, and estimated value.
-- Uses the browser extension popup as a management panel for the in-page button, chart controls, default chart mode, and local snapshots.
-- Makes the extension popup follow the active ChatGPT tab's current theme, with the system theme as the fallback on other pages.
+- Uses the browser extension settings page as a management panel for the in-page button, chart controls, default chart mode, and local snapshots.
+- Makes the extension settings page follow the active ChatGPT tab's current theme, with the system theme as the fallback on other pages.
 - Keeps the modal at a stable size with a skeleton loading state while data is being fetched.
 - Uses the current ChatGPT settings surface, text, and border color tokens so the modal follows the light or dark theme.
 - Matches the official Usage history chart dimensions, legend typography, colors, and controls, with smooth transitions and reduced motion support.
@@ -41,7 +41,7 @@ codex-meter/codex-meter-extension
 
 1. Open <https://chatgpt.com/settings/usage?tab=analytics>.
 2. Click the `Codex Meter` button beside Usage history.
-3. Use the page modal for usage details and export; use the extension popup to manage display settings and local snapshots.
+3. Use the page modal for usage details and export; use the extension settings page to manage display settings and local snapshots.
 
 ## Notes
 

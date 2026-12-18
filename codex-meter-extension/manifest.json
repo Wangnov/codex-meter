@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Codex Meter",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Local quota and token analytics for the ChatGPT usage page.",
   "permissions": ["storage", "tabs", "scripting"],
   "background": { "service_worker": "background.js" },
@@ -12,9 +12,9 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "options_ui": { "page": "popup.html", "open_in_tab": true },
   "action": {
     "default_title": "Codex Meter",
-    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

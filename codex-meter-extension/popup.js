@@ -77,6 +77,7 @@
   };
 
   const renderSettings = (settings) => {
+    $("#alwaysCredits").checked = Boolean(settings.alwaysCredits);
     $("#showPageButton").checked = Boolean(settings.showPageButton);
     $("#showChartControls").checked = Boolean(settings.showChartControls);
     document.querySelectorAll("[data-chart-mode]").forEach((button) => {
@@ -103,8 +104,8 @@
   };
 
   const activeTab = async () => {
-    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-    return tabs[0] || null;
+    const tabs = await chrome.tabs.query({ url: ROUTES.analyticsOrigin + "/*" });
+    return tabs.filter(tab => isAnalyticsUrl(tab.url)).sort((a,b) => b.lastAccessed - a.lastAccessed)[0];
   };
 
   const syncChatGptTheme = async () => {
@@ -147,49 +148,6 @@
     } catch {
       return false;
     }
-  };
-
-  const runActiveAnalysis = async ({ openPanel = false } = {}) => {
-    try {
-      const tab = await activeTab();
-      if (!tab?.id || !isAnalyticsUrl(tab.url)) return setStatus(t("openAnalyticsFirst"), "error");
-      setStatus(t("status.reading"), "loading");
-      let response = await sendRefreshMessage(tab.id, openPanel);
-      if (!response?.ok && /Receiving end does not exist|Could not establish connection/i.test(response?.error || "")) {
-        await injectIntoTab(tab.id);
-        response = await sendRefreshMessage(tab.id, openPanel);
-      }
-      if (!response?.ok) return setStatus(t(response?.errorCode || "status.noResponse"), "error");
-      await loadState().catch(storageError);
-    } catch {
-      setStatus(t("status.noResponse"), "error");
-    }
-  };
-
-  const sendRefreshMessage = async (tabId, openPanel) => {
-    try {
-      return await chrome.tabs.sendMessage(tabId, {
-        type: "CQC_RUN_ANALYSIS",
-        openPanel,
-      });
-    } catch (error) {
-      return { ok: false, error: error.message || String(error) };
-    }
-  };
-
-  const injectIntoTab = async (tabId) => {
-    await chrome.scripting.insertCSS({
-      target: { tabId },
-      files: ["content.css"],
-    });
-    await chrome.scripting.executeScript({
-      target: { tabId },
-      files: chrome.runtime.getManifest().content_scripts[0].js,
-    });
-  };
-
-  const openAnalytics = () => {
-    chrome.tabs.create({ url: ROUTES.analyticsUrl });
   };
 
   const exportJson = async () => {
@@ -256,9 +214,9 @@
       button.disabled = false;
     }
   });
-  $("#openAnalytics").addEventListener("click", openAnalytics);
-  $("#openPanel").addEventListener("click", () => runActiveAnalysis({ openPanel: true }));
-  $("#refresh").addEventListener("click", () => runActiveAnalysis({ openPanel: false }));
+  $("#alwaysCredits").addEventListener("change", event => {
+    saveSettings({ alwaysCredits: event.target.checked }).catch(storageError);
+  });
   $("#exportJson").addEventListener("click", () => exportJson().catch(storageError));
   $("#clearHistory").addEventListener("click", () => clearHistory().catch(storageError));
 
