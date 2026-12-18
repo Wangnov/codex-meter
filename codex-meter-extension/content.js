@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const CONTENT_SCRIPT_VERSION = "0.6.2-i18n";
+  const CONTENT_SCRIPT_VERSION = "0.6.3-action";
   const ENABLE_CHART_TOOLTIP_ENHANCER = false;
   const CHART_IDS = {
     controls: "codex-meter-chart-controls",
@@ -120,6 +120,7 @@
 
   const applyMeterSettings = (settings, { syncChartMode = true } = {}) => {
     meterSettings = normalizeSettings(settings);
+    if (latestReport && document.getElementById(IDS.panel)) renderReport(latestReport);
     if (syncChartMode && isValidChartMode(meterSettings.defaultChartMode)) {
       setUsageChartMode(meterSettings.defaultChartMode, { persistSettings: false });
       updateVisibility();
@@ -2363,10 +2364,39 @@
     hideMeterChartTooltip(meterChartPinnedIndex == null);
   };
 
+  let openingReport;
+  const showReport = async () => {
+    openPanel();
+    if (isRunning) return;
+    // Wait for the host to finish bootstrapping before the first automatic request.
+    for (let i = 0; i < 40 && !chatGptClient.getBootstrapToken(); i++) {
+      if (!isAnalyticsRoute()) return;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    const cached = await hydrateCachedReport();
+    if (!isAnalyticsRoute()) return;
+    if (cached) {
+      renderReport(cached);
+      const age = Date.now() - Date.parse(cached.capturedAt);
+      if (age >= 0 && age <= 300000) return;
+    }
+    if (passiveReportPromise) {
+      const report = await passiveReportPromise;
+      if (report) return renderReport(report);
+    }
+    await runAnalysis();
+  };
+
   const ensureChromeRuntimeListener = () => {
     if (ensureChromeRuntimeListener.didInstall) return;
     ensureChromeRuntimeListener.didInstall = true;
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (message?.type === "CQC_SHOW_REPORT" && isAnalyticsRoute()) {
+        sendResponse({ accepted: true });
+        openingReport ??= showReport().catch(() => setStatus(t("errors.loadFailed"), "error"))
+          .finally(() => { openingReport = null; });
+        return false;
+      }
       if (message?.type === "CQC_CAPTURE_QUOTA_ARCHIVE") {
         if (!isAnalyticsRoute()) { sendResponse({ ok: false, errorCode: "openAnalyticsFirst" }); return false; }
         window.CodexMeterQuotaArchiveService.capture({
@@ -2410,6 +2440,8 @@
 
     let panel = document.getElementById(IDS.panel);
     const bindPanelActions = () => {
+      panel.querySelector("[data-cqc-settings]")?.addEventListener("click", () =>
+        chrome.runtime.sendMessage({ type: "CQC_SETTINGS" }).catch(() => {}));
       panel.querySelector("[data-cqc-close]")?.addEventListener("click", closePanel);
       panel.querySelector("[data-cqc-refresh]")?.addEventListener("click", () => runAnalysis({ openPanel: true }));
       panel.querySelector("[data-cqc-export-json]")?.addEventListener("click", exportLatestJson);
@@ -2447,6 +2479,7 @@
     </div>
     <div class="cqc-body">${renderSkeletonBody(t("skeletonIdle"))}</div>
     <div class="cqc-footer">
+      <button class="cqc-text-button" type="button" data-cqc-settings>${icon("settings")}<span>${escapeHtml(t("sections.display"))}</span></button>
       <button class="cqc-text-button" type="button" data-cqc-export-csv>${icon("fileSpreadsheet")}<span>CSV</span></button>
       <button class="cqc-text-button" type="button" data-cqc-export-json>${icon("fileJson")}<span>JSON</span></button>
       <button class="cqc-text-button cqc-primary" type="button" data-cqc-refresh>${icon("refresh")}<span>${escapeHtml(t("refresh"))}</span></button>
@@ -2547,6 +2580,7 @@
     isRunning = true;
     ensureUi();
     if (shouldOpenPanel) openPanel();
+    delete document.getElementById(IDS.panel).dataset.empty;
     if (!latestReport) renderLoadingSkeleton(t("skeletonLoading"));
     setStatus(t("skeletonLoading"), "loading");
     setTriggerButton("refresh", t("trigger.loading"));
@@ -2560,7 +2594,15 @@
       if (ENABLE_CHART_TOOLTIP_ENHANCER) scheduleChartTooltipEnhance();
       return latestReport;
     } catch (error) {
-      setStatus(t(error.i18nKey || "errors.loadFailed"), "error");
+      if (!latestReport) {
+        const panel = document.getElementById(IDS.panel);
+        panel.dataset.empty = "true";
+        const body = panel.querySelector(".cqc-body");
+        body.innerHTML = `<button type="button" class="cqc-text-button cqc-primary">${escapeHtml(t("loadReport"))}</button>`;
+        body.querySelector("button").onclick = () => runAnalysis().catch(() => {});
+      } else {
+        setStatus(t(error.i18nKey || "errors.loadFailed"), "error");
+      }
       throw error;
     } finally {
       isRunning = false;
@@ -2580,6 +2622,7 @@
   const renderReport = (report) => {
     const body = document.querySelector(`#${IDS.panel} .cqc-body`);
     if (!body) return;
+    delete document.getElementById(IDS.panel).dataset.empty;
     body.innerHTML = renderReportBody(report);
   };
 
@@ -2635,8 +2678,9 @@
     ) || null;
 
   const renderQuotaCard = (iconName, key, limitWindow, tone) => {
-    const remaining = limitWindow?.remainingPercent;
-    const value = remaining == null ? t("quota.unavailable") : fmtPercent(remaining / 100, 1);
+    if (limitWindow?.remainingPercent == null) return "";
+    const remaining = limitWindow.remainingPercent;
+    const value = fmtPercent(remaining / 100, 1);
     const reset = limitWindow?.resetAtIso || (limitWindow?.resetAt && limitWindow.resetAt * 1000);
     const hint = [
       t(`quota.${key}.1`),
@@ -2733,7 +2777,10 @@
     };
   };
 
+  const showCredits = rows => meterSettings.alwaysCredits || rows.some(row => rowCredits(row) !== 0);
+
   const renderSummaryCards = (report) => {
+    const creditsVisible = showCredits(report.currentCycleList);
     const stats = report.currentStats;
     const weeklyWindow = weeklyLimitWindow(report);
     const shortWindow = shortLimitWindow(report);
@@ -2751,11 +2798,11 @@
         ${renderQuotaCard("clock", "short", shortWindow, "blue")}
         ${renderQuotaCard("sparkles", "spark", sparkWindow, "amber")}
         ${renderQuotaCard("clock", "sparkShort", sparkShortWindow, "amber")}
-        ${renderMetricCard("coins", t("metrics.credits.0"), fmtCredits(stats.credits, 2), "mint", false, t("metrics.credits.1"))}
+        ${creditsVisible ? renderMetricCard("coins", t("metrics.credits.0"), fmtCredits(stats.credits, 2), "mint", false, t("metrics.credits.1")) : ""}
         ${renderMetricCard("cpu", t("metrics.tokens.0"), fmtNum(stats.tokens), "blue", false, t("metrics.tokens.1"))}
         ${renderMetricCard("trendingUp", t("metrics.projected.0"), projection.value, "amber", false, projection.hint)}
         ${renderMetricCard("layers", t("metrics.cache.0"), fmtPercent(stats.cacheRatio, 1), "violet", false, t("metrics.cache.1"))}
-        ${renderMetricCard("wallet", t("metrics.usd.0"), projection.usdValue, "ink", false, projection.usdHint)}
+        ${creditsVisible ? renderMetricCard("wallet", t("metrics.usd.0"), projection.usdValue, "ink", false, projection.usdHint) : ""}
         ${hasModelTokenData ? renderMetricCard("cpu", t("metrics.weightedUsage.0"), weighted.current > 0 ? `~${fmtCredits(weighted.current, weighted.current >= 1000 ? 0 : 1)}` : weightedUnavailable, "blue", false, t("metrics.weightedUsage.1")) : ""}
       </div>
     `;
@@ -2849,27 +2896,20 @@
   `;
 
   const renderTable = (rows, stats) => {
+    const visible = showCredits(rows);
     if (!rows.length) return `<div class="cqc-empty">${icon("table")}<span>${escapeHtml(t("table.empty"))}</span></div>`;
     return `
       <div class="cqc-table-wrap">
         <table class="cqc-table">
-          <colgroup>
-            <col>
-            <col>
-            <col>
-            <col>
-            <col>
-            <col>
-            <col>
-          </colgroup>
+          ${visible ? "<colgroup>" + "<col>".repeat(7) + "</colgroup>" : ""}
           <thead>
             <tr>
               <th>${escapeHtml(t("table.date"))}</th>
-              <th>${escapeHtml(t("table.credits"))}</th>
+              ${visible ? `<th>${escapeHtml(t("table.credits"))}</th>` : ""}
               <th>${escapeHtml(t("table.tokens"))}</th>
               <th>${escapeHtml(t("table.inputTokens"))}</th>
               <th>${escapeHtml(t("table.cache"))}</th>
-              <th>${escapeHtml(t("table.usd"))}</th>
+              ${visible ? `<th>${escapeHtml(t("table.usd"))}</th>` : ""}
               <th>${escapeHtml(t("table.turns"))}</th>
             </tr>
           </thead>
@@ -2882,11 +2922,11 @@
                 return `
                   <tr>
                     <td>${escapeHtml(formatDate(row.date))}</td>
-                    <td class="cqc-mono">${fmtCredits(credits)}</td>
+                    ${visible ? `<td class="cqc-mono">${fmtCredits(credits)}</td>` : ""}
                     <td class="cqc-mono">${fmtNum(tokenTotal(totals))}</td>
                     <td class="cqc-mono">${fmtNum(tokenInput(totals))}</td>
                     <td class="cqc-mono">${fmtPercent(cacheRatio(totals))}</td>
-                    <td>${escapeHtml(fmtUsd(credits))}</td>
+                    ${visible ? `<td>${escapeHtml(fmtUsd(credits))}</td>` : ""}
                     <td>${n(totals.turns).toLocaleString(locale)}</td>
                   </tr>
                 `;
@@ -2896,11 +2936,11 @@
           <tfoot>
             <tr>
               <td>${escapeHtml(t("table.total"))}</td>
-              <td class="cqc-mono">${fmtCredits(stats.credits)}</td>
+              ${visible ? `<td class="cqc-mono">${fmtCredits(stats.credits)}</td>` : ""}
               <td class="cqc-mono">${fmtNum(stats.tokens)}</td>
               <td class="cqc-mono">${fmtNum(stats.inputTokens)}</td>
               <td class="cqc-mono">${fmtPercent(stats.cacheRatio)}</td>
-              <td>${escapeHtml(fmtUsd(stats.credits))}</td>
+              ${visible ? `<td>${escapeHtml(fmtUsd(stats.credits))}</td>` : ""}
               <td>${n(stats.turns).toLocaleString(locale)}</td>
             </tr>
           </tfoot>
@@ -3005,8 +3045,17 @@
     if (!cacheHydrationPromise) {
       cacheHydrationPromise = reportRepository
         .load()
-        .then(({ latest }) => {
-          if (latest && !latestReport) latestReport = latest;
+        .then(async ({ latest }) => {
+          // Storage is shared by tabs. Never automatically show a different account's snapshot.
+          if (latest?.accountScope && !latestReport) {
+            const token = chatGptClient.getBootstrapToken();
+            if (!token) return null;
+            const usage = await chatGptClient.apiGet("/backend-api/wham/usage", token);
+            if (usage?.account_id && usage.user_id &&
+                latest.accountScope === `${usage.account_id}:${usage.user_id}` && !latestReport) {
+              latestReport = latest;
+            }
+          }
           return latestReport;
         })
         .catch(() => null)
@@ -3057,7 +3106,10 @@
     warmChartReport.didSchedule = true;
     hydrateCachedReport().then((cached) => {
       if (cached) scheduleChartTooltipEnhance();
-      const run = () => refreshPassiveReport();
+      const run = () => {
+        const age = Date.now() - Date.parse(latestReport?.capturedAt);
+        if (!(age >= 0 && age <= 300000)) refreshPassiveReport();
+      };
       if ("requestIdleCallback" in window) {
         window.requestIdleCallback(run, { timeout: 1000 });
       } else {

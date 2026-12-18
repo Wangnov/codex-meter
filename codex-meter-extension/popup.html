@@ -25,6 +25,11 @@
         <h2><span data-icon="settings"></span><span data-i18n="sections.display"></span></h2>
         <div class="setting-list">
           <label class="setting-card">
+            <span class="setting-copy"><span class="setting-title" data-i18n="showCredits"></span></span>
+            <input id="alwaysCredits" type="checkbox" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <label class="setting-card">
             <span class="setting-copy">
               <span class="setting-title" data-i18n="settings.pageButton.title"></span>
               <span class="setting-hint" data-i18n="settings.pageButton.hint"></span>
@@ -74,15 +79,6 @@
         </div>
       </section>
       <footer class="cqc-footer">
-        <button id="openAnalytics" class="cqc-text-button" type="button">
-          <span data-icon="external"></span><span data-i18n="actions.open"></span>
-        </button>
-        <button id="openPanel" class="cqc-text-button cqc-primary" type="button">
-          <span data-icon="gauge"></span><span data-i18n="actions.panel"></span>
-        </button>
-        <button id="refresh" class="cqc-icon-button" type="button" data-i18n-title="refresh">
-          <span data-icon="refresh"></span>
-        </button>
         <button id="exportJson" class="cqc-icon-button" type="button" data-i18n-title="actions.exportJson">
           <span data-icon="fileJson"></span>
         </button>

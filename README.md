@@ -40,7 +40,7 @@
 
 # 中文
 
-`Codex Meter` 是一个本地 Chrome 扩展，用来增强 ChatGPT 设置中的用量分析页。新版官方页面把 Work、Codex 等用量放在同一个「用量历史记录」区域；扩展会在该区域加入入口按钮和图表控制器，并用适配当前 ChatGPT 主题的页面内弹窗展示本周期 Credits、Tokens、缓存命中率、推算周额度、折算金额和每日明细。浏览器扩展弹窗作为管理面板，用来控制页面内按钮、图表入口、默认图表模式和本地快照。
+`Codex Meter` 是一个本地 Chrome 扩展，用来增强 ChatGPT 设置中的用量分析页。新版官方页面把 Work、Codex 等用量放在同一个「用量历史记录」区域；扩展会在该区域加入入口按钮和图表控制器，并用适配当前 ChatGPT 主题的页面内弹窗展示本周期 Credits、Tokens、缓存命中率、推算周额度、折算金额和每日明细。扩展设置页作为管理面板，用来控制页面内按钮、图表入口、默认图表模式和本地快照。
 
 它不需要额外登录，也不会保存 ChatGPT Web token。刷新数据时，它只在当前页面内读取 ChatGPT 页面已经持有的鉴权信息，并请求同源的 ChatGPT Web usage 接口。
 
@@ -55,15 +55,15 @@
 
 - 在 `https://chatgpt.com/settings/usage?tab=analytics` 的「用量历史记录」旁加入 `Codex Meter` 按钮
 - 在「用量历史记录」图表卡片中加入 `官方 / Meter` 切换，支持 Credits、总 Tokens、折算金额、轮数等指标
-- 浏览器扩展弹窗提供页面内按钮、图表控制和默认图表模式管理
-- 从 ChatGPT 标签页打开扩展弹窗时，弹窗跟随该页面的当前主题；从其他页面打开时使用系统主题
+- 扩展设置页提供页面内按钮、图表控制和默认图表模式管理
+- 点击扩展图标即可打开或复用用量页。报告超过五分钟时自动刷新，设置页可选择始终显示 Credits 和折算金额
 - Meter 图表跟随新版页面的 7 天 / 30 天区间和前后时段切换
 - 总 Tokens 图表按未缓存输入、缓存输入、输出 Tokens 分层展示
 - 图例按官方样式展示当前区间或所选单日的占比，悬停明细展示实际用量；点击图例可隐藏或恢复系列，支持点击柱形、左右方向键、Home / End 和 Escape 选择日期或返回整段
 - Tokens 可按组成或使用端分组，轮数支持按模型分组；Credits 与折算金额默认按使用端展示，仅在接口提供有效模型额度明细时开放按模型查看
 - 使用当前 ChatGPT 设置页的表面、文字和边框颜色令牌，跟随浅色 / 深色主题
 - 图表高度、柱宽、圆角、图例字号和控件尺寸对齐官方组件；指标、分组、系列和日期变化平滑过渡，并遵循减少动态效果设置
-- 扩展弹窗、页面内面板、图表和归档历史均使用浏览器界面语言。支持 `zh-CN`、`zh-TW`、`zh-HK`、`en-US`、`ja-JP`、`fr-FR`、`ru-RU`、`es-ES`、`de-DE`，其他语言默认使用英语。
+- 扩展设置页、页面内面板、图表和归档历史均使用浏览器界面语言。支持 `zh-CN`、`zh-TW`、`zh-HK`、`en-US`、`ja-JP`、`fr-FR`、`ru-RU`、`es-ES`、`de-DE`，其他语言默认使用英语。
 - 统计本周期 Credits、总 Tokens、输入 Tokens、缓存命中率、推算周额度和折算金额
 - 展示本周期每日明细和周期外历史明细
 - 支持 JSON / CSV 导出
@@ -98,7 +98,7 @@ codex-meter/codex-meter-extension
 
 1. 打开 <https://chatgpt.com/settings/usage?tab=analytics>
 2. 点击「用量历史记录」旁的 `Codex Meter`
-3. 在页面内弹窗里刷新、查看明细，或导出 JSON / CSV；在浏览器扩展弹窗里管理显示开关和本地快照
+3. 在页面内弹窗里刷新、查看明细，或导出 JSON / CSV；在扩展设置页里管理显示开关和本地快照
 
 ## 隐私和限制
 
@@ -143,7 +143,7 @@ unzip -t codex-meter-extension.zip
 
 # English
 
-`Codex Meter` is a local Chrome extension for the usage analytics page in ChatGPT settings. The current page combines Work, Codex, and other usage in one Usage history area. The extension adds an entry button and chart controls there, plus an in-page modal styled with the current ChatGPT theme for cycle Credits, Tokens, cache hit rate, projected weekly Credits, estimated value, and daily usage rows. The browser extension popup controls the in-page button, chart controls, default chart mode, and local snapshots.
+`Codex Meter` is a local Chrome extension for the usage analytics page in ChatGPT settings. The current page combines Work, Codex, and other usage in one Usage history area. The extension adds an entry button and chart controls there, plus an in-page modal styled with the current ChatGPT theme for cycle Credits, Tokens, cache hit rate, projected weekly Credits, estimated value, and daily usage rows. The browser extension settings page controls the in-page button, chart controls, default chart mode, and local snapshots.
 
 It does not require another login and does not store your ChatGPT Web token. When you refresh data, it reads the authentication already available on the current ChatGPT page and calls same-origin ChatGPT Web usage endpoints.
 
@@ -158,8 +158,8 @@ It does not require another login and does not store your ChatGPT Web token. Whe
 
 - Adds a `Codex Meter` button beside Usage history on `https://chatgpt.com/settings/usage?tab=analytics`
 - Adds an `Official / Meter` switch inside the Usage history chart card, with Credits, total Tokens, estimated USD value, and turns
-- Provides an extension popup for managing in-page visibility, chart controls, and default chart mode
-- When opened from a ChatGPT tab, the extension popup follows that page's current theme; on other pages it uses the system theme
+- Provides an extension settings page for managing in-page visibility, chart controls, and default chart mode
+- Click the toolbar icon to open or reuse the analytics tab. Reports older than five minutes refresh automatically.
 - Follows the current page's 7-day / 30-day ranges and previous / next period controls
 - Shows total Tokens as uncached input, cached input, and output token layers
 - Matches the official legend presentation for period or day percentages, with absolute values in hover details; click a legend to hide or restore a series, and select dates with bars, arrow keys, Home / End, or Escape
@@ -201,7 +201,7 @@ codex-meter/codex-meter-extension
 
 1. Open <https://chatgpt.com/settings/usage?tab=analytics>
 2. Click `Codex Meter` beside Usage history
-3. Refresh, review daily rows, or export JSON / CSV from the in-page modal; use the extension popup to manage display settings and local snapshots
+3. Refresh, review daily rows, or export JSON / CSV from the in-page modal; use the extension settings page to manage display settings and local snapshots
 
 ## Privacy and Limits
 

@@ -3,6 +3,8 @@
 
   const MESSAGES = {
     "en-US": {
+      loadReport: "Load",
+      showCredits: "Always show Credits and USD",
       usageDetails: "Usage details",
       personalUsage: "Personal usage",
       trigger: {
@@ -201,6 +203,8 @@
       },
     },
     "zh-CN": {
+      loadReport: "加载",
+      showCredits: "始终显示 Credits 和折算金额",
       usageDetails: "使用详情",
       personalUsage: "个人使用",
       trigger: {
@@ -399,6 +403,8 @@
       },
     },
     "zh-TW": {
+      loadReport: "載入",
+      showCredits: "一律顯示 Credits 和折算金額",
       usageDetails: "使用詳情",
       personalUsage: "個人使用",
       trigger: {
@@ -597,6 +603,8 @@
       },
     },
     "zh-HK": {
+      loadReport: "載入",
+      showCredits: "一律顯示 Credits 和折算金額",
       usageDetails: "使用詳情",
       personalUsage: "個人使用",
       trigger: {
@@ -795,6 +803,8 @@
       },
     },
     "ja-JP": {
+      loadReport: "読み込む",
+      showCredits: "Credits と換算額を常に表示",
       usageDetails: "使用状況の詳細",
       personalUsage: "個人の使用状況",
       trigger: {
@@ -993,6 +1003,8 @@
       },
     },
     "fr-FR": {
+      loadReport: "Charger",
+      showCredits: "Toujours afficher les crédits et les USD",
       usageDetails: "Détails d’utilisation",
       personalUsage: "Utilisation personnelle",
       trigger: {
@@ -1191,6 +1203,8 @@
       },
     },
     "ru-RU": {
+      loadReport: "Загрузить",
+      showCredits: "Всегда показывать кредиты и сумму в USD",
       usageDetails: ["Сведения об использовании", "Подробности использования", "Детали использования"],
       personalUsage: ["Личное использование", "Индивидуальное использование", "Персональное использование"],
       trigger: {
@@ -1389,6 +1403,8 @@
       },
     },
     "es-ES": {
+      loadReport: "Cargar",
+      showCredits: "Mostrar siempre créditos y USD",
       usageDetails: "Detalles de uso",
       personalUsage: "Uso personal",
       trigger: {
@@ -1587,6 +1603,8 @@
       },
     },
     "de-DE": {
+      loadReport: "Laden",
+      showCredits: "Credits und USD immer anzeigen",
       usageDetails: "Nutzungsdetails",
       personalUsage: "Persönliche Nutzung",
       trigger: {

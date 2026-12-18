@@ -1655,3 +1655,6 @@
     animation: none;
   }
 }
+
+#codex-quota-compass-panel[data-empty="true"] .cqc-footer { display: none; }
+#codex-quota-compass-panel[data-empty="true"] .cqc-body { text-align: center; }
